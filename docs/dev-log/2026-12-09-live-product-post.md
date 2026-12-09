@@ -13,9 +13,9 @@
 
 ## 验证
 
-- `pnpm run build` 通过；页数待填；`dist/posts/live-product/index.html` 已生成，封面在 `dist/posts/live-product/` 下；sitemap 与 /posts、/articles 列表都已收录本篇。
+- `pnpm run build` 通过；202 页（第六篇时 201 页，+1）；`dist/posts/live-product/index.html` 已生成，封面在 `dist/posts/live-product/` 下；sitemap 与 /posts、/articles 列表都已收录本篇。
 - 推送走 PAT 通道 Git Data API（建 blob → tree → commit → PATCH main ref），本地 `git reset --soft` 对齐新 head；线上 `curl --noproxy '*'` 核验。
-- 推送 commit：待填；合后 main head：待填。
+- 推送 commit：`855a8befb2ad201c23f67883c75c283e4469753c`；合后 main head：`855a8befb2ad201c23f67883c75c283e4469753c`（base `c52305d`）。封面 blob SHA 与微信资产完全一致（`b4c57695cfa3befc470f7dba1726253908fb2908`）。
 
 ## 坑
 
