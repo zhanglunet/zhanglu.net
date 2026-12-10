@@ -13,9 +13,9 @@
 
 ## 验证
 
-- `pnpm run build` 通过；页数待填（第八篇时 202 页）；`dist/posts/drama-bot-demo/index.html` 已生成；sitemap 与 /posts、/articles 列表都已收录本篇。
+- `pnpm run build` 通过；203 页（第八篇时 202 页，+1）；`dist/posts/drama-bot-demo/index.html` 已生成（17,576 字节），封面在 `dist/posts/drama-bot-demo/` 下；sitemap 与 /posts、/articles 列表都已收录本篇。
 - 推送走 PAT 通道 Git Data API（建 blob → tree → commit → PATCH main ref），本地 `git reset --soft` 对齐新 head；线上 `curl --noproxy '*'` 核验。
-- 推送 commit：待填；合后 main head：待填。
+- 推送 commit：`ee7ac78e96a66f4b06b32bb65cc55085c9c832c7`；合后 main head：`ee7ac78e96a66f4b06b32bb65cc55085c9c832c7`（base `6d179bb1`）。封面 blob SHA 与微信资产完全一致（`c1cd4f76e6b917198230bd0211ee3b202f468dd5`）。
 
 ## 坑
 
