@@ -107,12 +107,21 @@ zhanglu.net 上的内容（30+ Claude Skill 索引、几个项目、公众号文
   "version": "1",
   "count": N,
   "items": [
-    { "slug", "title", "source", "url", "date", "summary", "tags", "featured" }
+    { "slug", "title", "source", "url", "date", "summary", "tags", "featured", "body_url" }
   ]
 }
 ```
 
-文章是外链入口（公众号 / Substack），没有 `body_md` 端点。
+写作索引，不含正文。`body_url`：正文在本站（长文 / 周报）时指向对应的详情端点，外链为 `null`。
+
+### `/api/posts.json` + `/api/posts/{slug}.json`
+
+```
+slug, title, date, summary, tags, permalink, body_url, [lead, body_md]
+```
+
+站内长文全文。元数据取自 articles 集合，正文取自 `src/pages/posts/` 的页面文件（`src/lib/posts.ts`）。
+`lead` 是页面上单独排版的导语，不在 `body_md` 里。正文里的图片与站内链接是相对站点根的路径。
 
 ### `/api/skills.json` + `/api/skills/{slug}.json`
 
@@ -197,7 +206,7 @@ cli/
 
 | 命令 | 用途 |
 |---|---|
-| `list <kind>` | `kind`: skills / projects / articles |
+| `list <kind>` | `kind`: skills / projects / articles / posts / presentations / weekly |
 | `get <kind> <slug>` | `kind`: skill / project / article |
 | `search <kw>` | 跨所有 type 搜 |
 | `about` | bio + tags |

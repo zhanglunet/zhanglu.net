@@ -32,6 +32,7 @@ description: |
   - GET /api/skills/{slug}.json  — one skill in full (includes body_md and a ready-to-write skill_md)
   - GET /api/projects.json / /api/projects/{slug}.json
   - GET /api/articles.json / /api/presentations.json
+  - GET /api/posts.json / /api/posts/{slug}.json  — long-form posts on this site, full text in body_md
   - GET /api/weekly.json / /api/weekly/{slug}.json
   - GET /api/about.json / /api/social.json
   - GET /api/search.json  — flat corpus [{type, slug, title, text, url}] for local substring search

@@ -8,8 +8,8 @@ const cliLines = cliSource.trimEnd().split('\n').length;
 
 const commands = [
   ['endpoints', 'Show the manifest: content counts, all API URLs, and language links.'],
-  ['list <kind>', 'List skills / projects / articles / presentations / weekly.'],
-  ['get <kind> <slug>', 'Read one skill / project / weekly; articles and presentations are taken from their list endpoints.'],
+  ['list <kind>', 'List skills / projects / articles / posts / presentations / weekly.'],
+  ['get <kind> <slug>', 'Read one skill / project / post / weekly in full; articles and presentations are taken from their list endpoints.'],
   ['search <keyword>', 'Substring search across the full corpus, optionally narrowed with --type.'],
   ['about', 'Read the author bio, tagline and tags.'],
   ['social', 'Read public social links; email is scrubbed.'],
@@ -34,6 +34,7 @@ const recipes = [
   ['See what the site exposes', 'npx zhanglu-net --lang en endpoints'],
   ['List live projects as JSON', 'npx zhanglu-net --lang en list projects --status live --json'],
   ['Get a skill body as markdown', 'npx zhanglu-net --lang en get skill boss --md'],
+  ['Read a long-form post', 'npx zhanglu-net --lang en get post project-kb --md'],
   ['Search for brand-judgment material', 'npx zhanglu-net --lang en search "brand judgment" --type skill'],
   ['Read recent weekly notes', 'npx zhanglu-net --lang en list weekly'],
   ['Switch to Chinese corpus', 'npx zhanglu-net search "品牌判断"'],

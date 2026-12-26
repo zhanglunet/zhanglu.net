@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import Base from '../../layouts/Base.astro';
 import { getCollection } from 'astro:content';
+import { sitePath } from '../../lib/api';
 
 const [projects, articles, presentations, skills, weekly] = await Promise.all([
   getCollection('projectsEn'),
@@ -19,11 +20,15 @@ const cliVersion: string = JSON.parse(
   readFileSync(new URL('../../../cli/package.json', import.meta.url), 'utf-8')
 ).version;
 
+const postCount = articles.filter((a) => sitePath(a.data.url, 'en')?.section === 'posts').length;
+
 const endpoints: Array<{ path: string; desc: string; sample?: string }> = [
   { path: '/en/api/index.json',           desc: 'Manifest — counts + all endpoint URLs', sample: '{ "lang": "en", "counts": { "skills": ' + skills.length + ' }, "endpoints": { … } }' },
   { path: '/en/api/projects.json',        desc: 'Project list',                          sample: `{ "count": ${projects.length}, "items": [{ "slug", "title", "tech": [], "year", "loc", "persona", … }] }` },
   { path: '/en/api/projects/{slug}.json', desc: 'Single project (with body_md)',         sample: '{ …list fields, "body_md": "## What it is\\n…" }' },
-  { path: '/en/api/articles.json',        desc: 'Writing index entries',                 sample: `{ "count": ${articles.length}, "items": [{ "title", "source", "url", "date", "summary" }] }` },
+  { path: '/en/api/articles.json',        desc: 'Writing index entries',                 sample: `{ "count": ${articles.length}, "items": [{ "title", "source", "url", "date", "summary", "body_url" }] }` },
+  { path: '/en/api/posts.json',        desc: 'Long-form posts on this site', sample: `{ "count": ${postCount}, "items": [{ "slug", "title", "date", "summary", "body_url" }] }` },
+  { path: '/en/api/posts/{slug}.json', desc: 'Single post (with body_md)', sample: '{ …list fields, "lead": "…", "body_md": "## …" }' },
   { path: '/en/api/presentations.json',   desc: 'Web decks / site entries',              sample: `{ "count": ${presentations.length}, "items": [{ "slug", "title", "tagline", "url", "kind", "year" }] }` },
   { path: '/en/api/skills.json',          desc: 'Claude Skills index',                   sample: `{ "count": ${skills.length}, "items": [{ "slug", "name", "description", "source", "featured" }] }` },
   { path: '/en/api/skills/{slug}.json',   desc: 'Single skill (with body_md; install from skill_md)',           sample: '{ …list fields, "body_md": "This skill comes from…", "skill_md": "---\\nname: …" }' },
@@ -264,7 +269,7 @@ npm view zhanglu-net version          # → should match this page</code></pre>
     <div class="text-sm">
       <div class="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 font-mono wrap-anywhere">
         <code class="text-[var(--color-accent)]">list &lt;kind&gt;</code>
-        <span class="text-[var(--color-muted)]">List skills / projects / articles / presentations / weekly</span>
+        <span class="text-[var(--color-muted)]">List skills / projects / articles / posts / presentations / weekly</span>
         <code class="text-[var(--color-accent)]">get &lt;kind&gt; &lt;slug&gt;</code>
         <span class="text-[var(--color-muted)]">Read a single skill / project / article / presentation / weekly</span>
         <code class="text-[var(--color-accent)]">search &lt;keyword&gt;</code>

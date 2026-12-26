@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
+import { sitePath } from '../../lib/api';
 import Base from '../../layouts/Base.astro';
 
 const [projects, articles, presentations, skills, weekly] = await Promise.all([
@@ -14,18 +15,19 @@ const [projects, articles, presentations, skills, weekly] = await Promise.all([
 const handwritten = skills.filter((s) => s.data.handwritten).length;
 const collections = [
   { name: 'projects', label: 'Projects', n: projects.length, page: 'list + detail', api: 'list + detail', note: 'carries loc / persona / cover' },
-  { name: 'articles', label: 'Writing', n: articles.length, page: 'list only', api: 'list only', note: 'a writing index — links point to the original source' },
+  { name: 'articles', label: 'Writing', n: articles.length, page: 'list only', api: 'list + post bodies', note: 'a writing index — links point to the original source; full text of posts on this site is in /en/api/posts' },
   { name: 'presentations', label: 'Decks', n: presentations.length, page: 'list only', api: 'list only', note: 'cards link straight out' },
   { name: 'skills', label: 'Skills', n: skills.length, page: 'list + detail', api: 'list + detail', note: `${skills.length - handwritten} auto-synced + ${handwritten} hand-written` },
   { name: 'weekly', label: 'Weekly', n: weekly.length, page: 'list + detail', api: 'list + detail', note: 'redacted public notes' },
 ];
 const contentTotal = collections.reduce((s, c) => s + c.n, 0);
 
-// Endpoint kinds: 9 flat + 3 dynamic {slug}
-const FLAT = ['index', 'projects', 'articles', 'presentations', 'skills', 'weekly', 'about', 'social', 'search'];
-const DYNAMIC = ['projects/{slug}', 'skills/{slug}', 'weekly/{slug}'];
+// Endpoint kinds: 10 flat + 4 dynamic {slug}
+const postCount = articles.filter((a) => sitePath(a.data.url, 'en')?.section === 'posts').length;
+const FLAT = ['index', 'projects', 'articles', 'posts', 'presentations', 'skills', 'weekly', 'about', 'social', 'search'];
+const DYNAMIC = ['projects/{slug}', 'posts/{slug}', 'skills/{slug}', 'weekly/{slug}'];
 const kindsPerLang = FLAT.length + DYNAMIC.length;
-const filesPerLang = FLAT.length + projects.length + skills.length + weekly.length;
+const filesPerLang = FLAT.length + projects.length + postCount + skills.length + weekly.length;
 
 const fanout = [
   { out: '/en/projects/boss page', who: 'human' },

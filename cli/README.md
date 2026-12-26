@@ -10,6 +10,7 @@ npx zhanglu-net list projects --featured
 npx zhanglu-net list presentations
 npx zhanglu-net list weekly
 npx zhanglu-net get skill boss --md
+npx zhanglu-net get post project-kb --md
 npx zhanglu-net search "品牌判断" --type skill
 npx zhanglu-net --lang en search "brand judgment"
 ```
@@ -50,8 +51,8 @@ node zhanglu.net/cli/bin/zhanglu-net.mjs list skills
 
 | 命令 | 用途 |
 |---|---|
-| `list <kind>` | 列表：`skills` / `projects` / `articles` / `presentations` / `weekly` |
-| `get <kind> <slug>` | 取一条：`skill` / `project` / `article` / `presentation` / `weekly` |
+| `list <kind>` | 列表：`skills` / `projects` / `articles` / `posts` / `presentations` / `weekly` |
+| `get <kind> <slug>` | 取一条：`skill` / `project` / `article` / `post` / `presentation` / `weekly` |
 | `search <kw>` | 在全语料里搜关键词 |
 | `about` / `social` | 作者简介 / 公开社交 |
 | `endpoints`（别名 `manifest`） | 打印 `/api/index.json` manifest |
@@ -60,7 +61,7 @@ node zhanglu.net/cli/bin/zhanglu-net.mjs list skills
 
 通用 flags：`--lang <zh|en>` `--json` `--featured` `--source` `--status` `--type` `--since` `--limit` `--md` `--base`
 
-`skill` / `project` / `weekly` 有独立端点（带 `body_md`）；`article` / `presentation` 从列表里取，没有正文。
+`skill` / `project` / `post`（站内长文）/ `weekly` 带正文。`article` 是写作索引：指向站内长文或周报的可用 `--md` 取正文，外链的没有。`presentation` 没有正文。
 
 ## 双语
 

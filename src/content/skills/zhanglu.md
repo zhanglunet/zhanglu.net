@@ -32,6 +32,7 @@ description: |
   - GET /api/skills/{slug}.json  —— 单 skill 全量（含 body_md、可直接落盘的 skill_md）
   - GET /api/projects.json / /api/projects/{slug}.json
   - GET /api/articles.json / /api/presentations.json
+  - GET /api/posts.json / /api/posts/{slug}.json  —— 站内长文，含全文 body_md
   - GET /api/weekly.json / /api/weekly/{slug}.json
   - GET /api/about.json / /api/social.json
   - GET /api/search.json  —— 扁平语料 [{type, slug, title, text, url}]，本地 substring 搜

@@ -115,7 +115,7 @@ npx zhanglu-net help search                        # 看某个命令的详细帮
 站上有专门说明页：[`/npm`](https://zhanglu.net/npm) · 英文 [`/en/npm`](https://zhanglu.net/en/npm)。
 CLI 是端点的薄包装：`--json` 出原始 JSON 给 agent pipe，`--lang zh|en` 切语言，
 默认人类可读带颜色（非 TTY / `NO_COLOR` 自动关）。`list` / `get` 覆盖
-skills / projects / articles / presentations / weekly 五类。
+skills / projects / articles / posts / presentations / weekly 六类。
 
 ### 端点清单
 
@@ -130,7 +130,9 @@ skills / projects / articles / presentations / weekly 五类。
 | `/api/skills/{slug}.json` | 单 skill（含正文） | 上述 + `body_md`、`skill_md`（拼好 frontmatter，可直接落盘） |
 | [`/api/projects.json`](https://zhanglu.net/api/projects.json) | 项目列表 | `items[].slug/title/tagline/tech/year/status/loc/persona/cover` |
 | `/api/projects/{slug}.json` | 单项目（含正文） | 上述 + `body_md` |
-| [`/api/articles.json`](https://zhanglu.net/api/articles.json) | 写作索引（站内 + 外链） | `items[].title/source/url/date/summary/tags` |
+| [`/api/articles.json`](https://zhanglu.net/api/articles.json) | 写作索引（站内 + 外链） | `items[].title/source/url/date/summary/tags/body_url` |
+| [`/api/posts.json`](https://zhanglu.net/api/posts.json) | 站内长文列表 | `items[].slug/title/date/summary/tags/body_url` |
+| `/api/posts/{slug}.json` | 单篇长文（含正文） | 上述 + `lead`、`body_md` |
 | [`/api/presentations.json`](https://zhanglu.net/api/presentations.json) | 网页版 PPT / 站点入口 | `items[].slug/title/tagline/url/kind/year` |
 | [`/api/weekly.json`](https://zhanglu.net/api/weekly.json) | 公开周报（脱敏版） | `items[].slug/title/week/date_range/summary` |
 | `/api/weekly/{slug}.json` | 单篇周报（含正文） | 上述 + `body_md` |
@@ -154,7 +156,7 @@ curl -s https://zhanglu.net/api/skills/zhanglu.json | jq -r .skill_md > ~/.claud
 
 **Codex / OpenAI function calling** —— 把每个端点注册成一个 tool（一次 GET 调用），返回 JSON 直接喂回模型。manifest 给 LLM 看一眼就能 follow 下一跳。
 
-**Hermes / OpenClaw / 任何支持 HTTP tool 的 agent 框架** —— 把 `/api/index.json` 塞进 system prompt，agent 自己找下一步。语料 < 100KB，全量塞 context 也行。
+**Hermes / OpenClaw / 任何支持 HTTP tool 的 agent 框架** —— 把 `/api/index.json` 塞进 system prompt，agent 自己找下一步。正文用 `body_url` 按需取。
 
 **浏览器端 / Node / Python / 任何语言** —— 普通 HTTP：
 

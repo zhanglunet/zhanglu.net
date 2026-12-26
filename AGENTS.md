@@ -90,6 +90,7 @@ zhanglu/
 │   │   └── alternates.ts          ← getAlternate：某页有没有另一语言版本（新增带 [slug] 详情页的集合要在这里登记）
 │   │
 │   ├── lib/
+│   │   ├── posts.ts               ← 取站内长文正文给接口用 (元数据来自 articles 集合)
 │   │   └── api.ts                 ← ★ 所有 API 端点的字段形状与 builder (zh/en 共用, 加字段只改这里)
 │   │
 │   ├── data/                      ← 静态 JSON, 给所有页面读
@@ -833,7 +834,7 @@ const ratio = (a,b) => { const l1 = lum(a), l2 = lum(b);
 （英文版在 `about.en.json`）。
 
 **页面规模**：`pnpm build` 产出 221 页 —— 中文 110 + 英文 110 + 404。
-**机读层**：24 个端点类型（12 类 × 2 语言），`[slug]` 展开后共 186 个 JSON 文件（articles 没有 `[slug]` 详情端点，加文章不增 JSON） + 双语 `llms.txt` + 分语言 RSS。
+**机读层**：28 个端点类型（14 类 × 2 语言），`[slug]` 展开后共 212 个 JSON 文件（外链文章没有详情端点，加它不增 JSON） + 双语 `llms.txt` + 分语言 RSS。
 > 这两个数字会随内容涨。**`/how-it-works` 与 `/agents` 上的对应数字是 build 时算出来的，
 > 不用手改**（07-27 skills 30→41、08-01 projects 8→16 等多次，页面上 96→118→154 全自动跟上）；只有本文这份快照要手动同步。
 **CLI**：`zhanglu-net` 已发布 npm（版本号在 `cli/package.json`，与站点版本独立）。
@@ -878,6 +879,8 @@ const ratio = (a,b) => { const l1 = lum(a), l2 = lum(b);
 | `/api/projects.json` | `src/pages/api/projects.json.ts` | 项目列表 |
 | `/api/projects/{slug}.json` | `src/pages/api/projects/[slug].json.ts` | 单项目（含 `body_md`）|
 | `/api/articles.json` | `src/pages/api/articles.json.ts` | 公众号 / blog 入口 |
+| `/api/posts.json` | `src/pages/api/posts.json.ts` | 站内长文列表 |
+| `/api/posts/{slug}.json` | `src/pages/api/posts/[slug].json.ts` | 单篇长文（含 `lead`、`body_md`）|
 | `/api/presentations.json` | `src/pages/api/presentations.json.ts` | 网页 PPT / 站点入口 |
 | `/api/skills.json` | `src/pages/api/skills.json.ts` | Skill 索引 |
 | `/api/skills/{slug}.json` | `src/pages/api/skills/[slug].json.ts` | 单 skill（含 `body_md`，以及 `skill_md` —— 拼好 frontmatter 的完整 SKILL.md，装 skill 的配方用它，别用 `body_md`）|
@@ -925,7 +928,7 @@ CLI 是端点的薄包装。改命令逻辑改 `cli/bin/zhanglu-net.mjs`，改�
 
 ### 14.3 发布到 npm
 
-**已发布**：`zhanglu-net@0.2.0`（2026-07-25 首发）。`npx zhanglu-net <cmd>` 对任何人可用，
+**已发布**（2026-07-25 首发 0.2.0，2026-12-26 发 0.2.1；仓库里的 0.3.0 待发）。`npx zhanglu-net <cmd>` 对任何人可用，
 所以站上 `/agents`、`llms.txt`、`skills/zhanglu` 里的 `npx` 文案都是真的 —— **别再退回"包还没发"的措辞**。
 （`zhanglu` 这个名字在 npm 被别人占了，所以包名和 bin 名都是 `zhanglu-net`。）
 
@@ -1013,9 +1016,13 @@ src/pages/en/posts/<slug>.mdx     en 深一层，layout: ../../../layouts/Post.a
 frontmatter 字段：`title` / `description` / `date` / `lead?` / `readingTime?` / `image?`。
 
 **`/posts` 与 `/en/posts` 的列表是从 articles 集合派生的**（按 url 前缀 `https://zhanglu.net/posts/`
-筛），不再手维护数组 —— 所以加一篇长文只要两个文件：`<slug>.mdx` + `articles/<slug>.md`，
+筛），`/api/posts` 也是，不再手维护数组 —— 所以加一篇长文只要两个文件：`<slug>.mdx` + `articles/<slug>.md`，
 列表页自动跟上。**en 侧同样两个文件**（`en/posts/<slug>.mdx` + `articlesEn/<slug>.md`，url 用 `/en/posts/`）；
 图里有中文字的另出一张 `<name>-en.png`。
+
+**接口正文**（`src/lib/posts.ts`）：`.mdx` 直接输出源文件正文，所以**正文里别用 `import` 和组件**，否则 agent 会读到 JSX。
+两篇手写 `.astro` 由构建时转成 markdown，依赖「h1 → 导语 `<p>` → 正文 → `</article>`」的顺序，
+表达式只认 ``{`…`}``；改坏了构建会报错。
 
 MDX 的两个坑（都踩过）：
 1. **frontmatter 里的英文散文含半角 `: `** 会让 YAML 解析失败（`review: the …`）。

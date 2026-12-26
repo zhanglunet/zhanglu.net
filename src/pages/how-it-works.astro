@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
+import { sitePath } from '../lib/api';
 import Base from '../layouts/Base.astro';
 
 const [projects, articles, presentations, skills, weekly] = await Promise.all([
@@ -14,19 +15,20 @@ const [projects, articles, presentations, skills, weekly] = await Promise.all([
 const handwritten = skills.filter((s) => s.data.handwritten).length;
 const collections = [
   { name: 'projects', zh: '项目', n: projects.length, page: '列表 + 详情', api: '列表 + 详情', note: '带 loc / persona / cover' },
-  { name: 'articles', zh: '文章', n: articles.length, page: '仅列表', api: '仅列表', note: '写作索引，链接指向原始出处' },
+  { name: 'articles', zh: '文章', n: articles.length, page: '仅列表', api: '列表 + 长文正文', note: '写作索引，链接指向原始出处；站内长文的正文在 /api/posts' },
   { name: 'presentations', zh: '展示', n: presentations.length, page: '仅列表', api: '仅列表', note: '卡片直接跳外链' },
   { name: 'skills', zh: 'Skills', n: skills.length, page: '列表 + 详情', api: '列表 + 详情', note: `${skills.length - handwritten} 个自动同步 + ${handwritten} 个手写` },
   { name: 'weekly', zh: '周报', n: weekly.length, page: '列表 + 详情', api: '列表 + 详情', note: '脱敏公开版' },
 ];
 const contentTotal = collections.reduce((s, c) => s + c.n, 0);
 
-// 端点类型：9 个平铺 + 3 个 {slug}
-const FLAT = ['index', 'projects', 'articles', 'presentations', 'skills', 'weekly', 'about', 'social', 'search'];
-const DYNAMIC = ['projects/{slug}', 'skills/{slug}', 'weekly/{slug}'];
+// 端点类型：10 个平铺 + 4 个 {slug}
+const postCount = articles.filter((a) => sitePath(a.data.url, 'zh')?.section === 'posts').length;
+const FLAT = ['index', 'projects', 'articles', 'posts', 'presentations', 'skills', 'weekly', 'about', 'social', 'search'];
+const DYNAMIC = ['projects/{slug}', 'posts/{slug}', 'skills/{slug}', 'weekly/{slug}'];
 const kindsPerLang = FLAT.length + DYNAMIC.length;
 // 展开后的实际 JSON 文件数（每语）：平铺 + 各详情条目
-const filesPerLang = FLAT.length + projects.length + skills.length + weekly.length;
+const filesPerLang = FLAT.length + projects.length + postCount + skills.length + weekly.length;
 
 // 一个文件的下游消费
 const fanout = [

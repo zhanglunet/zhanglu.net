@@ -32,7 +32,9 @@ For English payloads, prefix any path below with /en.
 - /api/index.json — manifest with all endpoints + counts（含 languages 交叉链接）
 - /api/projects.json — projects list
 - /api/projects/{slug}.json — single project with body_md
-- /api/articles.json — 公众号 / blog 文章入口列表
+- /api/articles.json — 公众号 / blog 文章入口列表（正文在本站的带 `body_url`）
+- /api/posts.json — 站内长文列表
+- /api/posts/{slug}.json — 单篇长文全文：lead（导语）+ body_md
 - /api/presentations.json — 网页版 PPT 与相关站点入口
 - /api/skills.json — Claude Skills 索引
 - /api/skills/{slug}.json — single skill with body_md + skill_md（完整 SKILL.md，装 skill 用它；body_md 缺 frontmatter）

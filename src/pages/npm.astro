@@ -8,8 +8,8 @@ const cliLines = cliSource.trimEnd().split('\n').length;
 
 const commands = [
   ['endpoints', '查看 manifest：内容计数、全部 API URL、双语入口。'],
-  ['list <kind>', '列出 skills / projects / articles / presentations / weekly。'],
-  ['get <kind> <slug>', '读取单条 skill / project / weekly；article / presentation 从列表里取。'],
+  ['list <kind>', '列出 skills / projects / articles / posts / presentations / weekly。'],
+  ['get <kind> <slug>', '读取单条 skill / project / post / weekly 的全文；article / presentation 从列表里取。'],
   ['search <keyword>', '在全语料里做关键词搜索，可用 --type 限定类型。'],
   ['about', '读取作者简介、tagline、bio 和 tags。'],
   ['social', '读取公开社交链接，邮箱已脱敏。'],
@@ -34,6 +34,7 @@ const recipes = [
   ['先看这个站有什么', 'npx zhanglu-net endpoints'],
   ['列出 live 项目，给程序继续处理', 'npx zhanglu-net list projects --status live --json'],
   ['拿一个 skill 的完整正文', 'npx zhanglu-net get skill boss --md'],
+  ['读一篇站内长文', 'npx zhanglu-net get post project-kb --md'],
   ['搜索品牌判断相关内容', 'npx zhanglu-net search "品牌判断" --type skill'],
   ['读取最近周报列表', 'npx zhanglu-net list weekly'],
   ['切到英文语料', 'npx zhanglu-net --lang en search "brand judgment"'],
