@@ -1,7 +1,7 @@
 name: 自动检查
 
 # 每次推送都跑，包括直接推 main（同步脚本就是这么推的）和 PR 分支。
-# 它和 Cloudflare Pages 的部署并行，只报错、不拦部署。
+# 拦上线靠 pnpm run build：Cloudflare 构建时也会跑这两项检查。这里分开跑，一次看全所有问题。
 on:
   push:
   workflow_dispatch:
@@ -30,11 +30,11 @@ jobs:
       - name: 中英对齐
         run: pnpm run check:i18n
 
-      # 前一项不过也继续跑，一次看全所有问题
+      # 直接调 astro：前一项不过也继续跑
       - name: 构建
         id: build
         if: ${{ !cancelled() }}
-        run: pnpm run build
+        run: pnpm exec astro build
 
       - name: 站内死链
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
