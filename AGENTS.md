@@ -86,7 +86,8 @@ zhanglu/
 │   │
 │   ├── i18n/                      ← ★ 双语基建 (见 §16)
 │   │   ├── ui.ts                  ← UI 文案字典 (zh / en 两套, 加 key 要两边都加)
-│   │   └── utils.ts               ← getLangFromUrl / localizePath / stripLang / altPath
+│   │   ├── utils.ts               ← getLangFromUrl / localizePath / stripLang / altPath
+│   │   └── alternates.ts          ← getAlternate：某页有没有另一语言版本（新增带 [slug] 详情页的集合要在这里登记）
 │   │
 │   ├── lib/
 │   │   └── api.ts                 ← ★ 所有 API 端点的字段形状与 builder (zh/en 共用, 加字段只改这里)
@@ -983,7 +984,8 @@ frontmatter 字段：`title` / `description` / `date` / `lead?` / `readingTime?`
 
 **`/posts` 与 `/en/posts` 的列表是从 articles 集合派生的**（按 url 前缀 `https://zhanglu.net/posts/`
 筛），不再手维护数组 —— 所以加一篇长文只要两个文件：`<slug>.mdx` + `articles/<slug>.md`，
-列表页自动跟上。
+列表页自动跟上。**en 侧同样两个文件**（`en/posts/<slug>.mdx` + `articlesEn/<slug>.md`，url 用 `/en/posts/`）；
+图里有中文字的另出一张 `<name>-en.png`。
 
 MDX 的两个坑（都踩过）：
 1. **frontmatter 里的英文散文含半角 `: `** 会让 YAML 解析失败（`review: the …`）。
@@ -1059,7 +1061,7 @@ MDX 的两个坑（都踩过）：
 | 数据 | `about.en.json` / `social.en.json` 对应 `about.json` / `social.json` |
 | 页面 | 每个 zh 页在 `src/pages/en/` 有一份镜像；**en 页比 zh 页深一层，相对 import 多一个 `../`**，且 `getCollection('x')` → `getCollection('xEn')` |
 | SEO | `Base.astro` 输出 `<html lang>`、`hreflang`（zh-CN / en / x-default）、`og:locale`、分语言 RSS（`/rss.xml` 与 `/en/rss.xml`）；`sitemap()` 开了 i18n |
-| 自适应 | `Base.astro` head 里的内联脚本：首访无偏好时按 `navigator.language` 跳；页头切换按钮把选择写进 `localStorage['site-lang']`，之后以选择为准、不再自动跳 |
+| 自适应 | `Base.astro` head 里的内联脚本：首访无偏好时按 `navigator.language` 跳；页头切换按钮把选择写进 `localStorage['site-lang']`，之后以选择为准、不再自动跳。**只有两语都存在的页面才跳、才输出 hreflang**（`src/i18n/alternates.ts` build 时查）；缺一边时访客留在原地，切换按钮退到栏目列表页 |
 
 ### 16.2 常见双语更新
 
@@ -1070,7 +1072,7 @@ MDX 的两个坑（都踩过）：
 
 ### 16.3 不要做的事（双语专属，补充 §10）
 
-- ❌ **别只写 zh 页不写 en 镜像就 ff 到 main**：自适应脚本假设每个路径两语都在，英文访客会被跳到不存在的 `/en/...` → 404。en 站没补全前，只推 branch，别 ff main。
+- ❌ **别只写 zh 页不写 en 镜像就 ff 到 main**：2026-12-26 起缺 en 镜像不会再把英文访客跳到 404（见 §16.1 自适应），但英文站的列表、RSS、API 仍会静默少内容。en 没补全前，只推 branch，别 ff main。
 - ❌ **别在组件里硬编码中文再指望双语**：UI 词进 `ui.ts`，页面散文写进对应语言的页面文件。
 - ❌ **别改 `zh` 集合去塞英文**：英文一律进 `*En` 平行集合，zh 消费端保持零改动。
 - ❌ **en 页里别把资源路径也加 `/en` 前缀**：`/brand/*.svg`、`/og/*.png`、`/favicon.svg`、`/covers/*`、`/api/*`、外链、`#锚点` 都原样。只有"页面路由"链接才加 `/en`。

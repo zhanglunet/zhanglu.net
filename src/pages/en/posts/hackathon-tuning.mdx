@@ -1,0 +1,146 @@
+---
+layout: ../../../layouts/Post.astro
+title: "Eight rounds of tuning without a GPU"
+description: "With no GPU of our own, eight rounds of tuning took cold start from 51 seconds to 41, and the last two rounds didn't cost a cent."
+date: 2026-11-24
+lead: "The inference performance contest was meant to be a single session at 2:30 pm on 27 November. On the evening of 23 November the organisers changed it to four rounds (26–29 November, 30 November – 3 December, 4–7 December, 8–11 December), with rounds and machines drawn by lot. The rules are simple and harsh: the model has to run with a 272K context, the first token has to arrive within 15 seconds, and accuracy can't drop by more than 2%. Our team didn't have a single GPU that could run it. So the tuning story starts with finding a card."
+readingTime: 10
+image: /posts/hackathon-tuning/cover-magazine-16x9.jpg
+---
+
+![A stopwatch hanging over a glowing server rack in a dark data centre](/posts/hackathon-tuning/cover-magazine-16x9.jpg)
+
+Image: cover for this post, AI-generated.
+
+## 1. Before the contest even starts, no cards
+
+First, the rules. DeepSeek-V4.1-Flash-1017 is mandatory (552B, 510 GB of weights), plus two models picked from five candidates (Qwen3.8-27B, GLM-5.3-Flash, GLM-5.3, Kimi K3.1 Pro, MiniMax-H3). Every model must support a 272K context, and quietly truncating it is strictly forbidden. Accuracy is measured on 190 questions, with a loss of no more than 2%. Speed has three tiers, all P90 limits: first token within 15 seconds for agent and coding scenarios (up to 256K), within 10 seconds for long-form generation (short 1K/8K inputs), and within 20 seconds for the high-pressure stability test (fixed 32K). On the day, each team gets 4 machines with 8 RTX 6000D cards each.
+
+How big is 272K? Picture asking the model to read a 270,000-character novel before it answers the first question. The time until the first token appears is TTFT, Time To First Token. A warm start means the request just ran and the cache is still hot. A cold start is the first time, when everything has to be computed on the spot. Cold start was where we were stuck, on that very first token.
+
+The contest machines are only assigned just before the event, and none of the machines we had included a usable GPU. So practice meant renting in the cloud, mainly on AutoDL with Modal as a supplement. We looked at the market first. A100s were out of stock everywhere. H800s were available only in one north-western region (12 machines, 96 cards, 4 of them free). There were about 79 A800s left, and a single H20. Our account balance was ¥0, with no vouchers and no identity verification, so before renting anything we had to verify and then top up. The plan was to rent one H800 (80 GB) at ¥9.98 an hour and run it for 8 to 12 hours to start with.
+
+We did a smoke test on Modal first. Getting one H100 running cost $0.72, fully covered by the $30 monthly credit, so we actually paid $0. We wanted to try an A100 too, but it can't run FP8. FP8 is a number format that saves memory, and only cards of the Hopper architecture (9.0) or later support it. The A100 is a generation older, and the hardware simply doesn't recognise it.
+
+A 552B model doesn't fit on one card, so we practised on the 27B one (Qwen3.8-27B-FP8, about 28 GB of weights in FP8) to get the method working while we waited for the contest machines.
+
+## 2. First shot: 272K fits, cold start is 51 seconds
+
+The first shot was a 272K probe on an H200. Question one was whether it fits. Total KV cache capacity is 2,955,530 tokens and one 272K request takes only 9.2% of it, so it does. Then speed. Cold start took 51.72 and 53.39 seconds, about the same both times. Warm start took 2.36 seconds, a pass. Time per output token (TPOT) was 14.7 ms, also a pass. The conclusion was clean: cold start was the only thorn left.
+
+![KV cache capacity: one 272K request takes 9.2% of 2,955,530 tokens](/posts/hackathon-tuning/fig-05-kv-en.png)
+
+Figure 1: a single 272K request takes only 9.2% of total KV cache capacity, so it fits.
+
+At first we measured ourselves against the 20-second tier, which made 51.72 seconds 2.6 times over. Then we went back to the original wording of the test standard. The three tiers are split by scenario, and 272K isn't a scenario of its own. It's a hard requirement that "all models must support it, with no truncation". A single 272K request falls under the agent scenario, at 15 seconds. The target had just become a lot harder: we needed to go 3.4 times faster than 51.72 seconds.
+
+This shot cost $1.89, leaving $27.39.
+
+## 3. Three rounds of knobs: chunking isn't the bottleneck, and compilation was quietly downgraded
+
+With a slow cold start, we turned the two handiest knobs first: chunk size and compilation.
+
+Chunking means feeding a long text in pieces, computing one piece before moving to the next. Round 1 set the chunk size to 262144, which is close to no chunking at all. The engine failed to initialise several times in a row, so we stopped. Round 2 used 65536 and got a cold start of 50.92 seconds, only 1.5% faster than 51.72. Chunking wasn't the bottleneck.
+
+Compilation means having the compiler bake the compute graph ahead of time, so at run time you just serve it. Round 3 added compile mode mode=3 on top of 65536. Cold start was 51.76 seconds, no change at all. Only when we read the logs did we find out why: the engine had silently downgraded compilation back to eager mode, and there wasn't a single line of compiler activity. The menu said "on", but the kitchen had never lit the stove.
+
+After three rounds we had missed the target but ruled out two directions. There was also a lesson about cost, which is Case 3 in section 7.
+
+## 4. Bringing in instruments: the profiler says GDN didn't do it
+
+Guessing had run its course, so we brought in instruments. The torch profiler broke a cold 271.5K request down by GPU time, and we cross-checked two sets of data:
+
+| Stage | Time | Share |
+| --- | --- | --- |
+| Full-attention prefill (FA3) | about 33.3 s | 65% |
+| FP8 matrix multiplication (GEMM) | about 13 s | 25% |
+| GDN linear attention | about 1.4 s | 3% |
+| Other overhead | about 4.2 s | 8% |
+
+![Profiler breakdown of a 271.5K cold request by GPU time](/posts/hackathon-tuning/fig-02-profiler-en.png)
+
+Figure 2: a cold 271.5K request broken down by GPU time, with FA3 prefill taking 65%.
+
+Prefill means running through the prompt once before answering, and a 272K prompt takes a long time to get through. GDN is the linear attention layer and had been our prime suspect, because its prefill uses a just-in-time compiled kernel and looked the most dubious. The profiler disagreed: GDN takes only 1.4 seconds, 3%. We tested again with GDN on a different backend (triton) and got a cold start of 53.04 seconds, no improvement at all. Suspect cleared.
+
+**Case 1: GDN wasn't the culprit.** This round also corrected a number we'd got wrong. The "about 15% compute utilisation" from the previous round was a mistake: it counted only the linear layers and missed attention, which is more than half of the computation. Counted in full, effective compute is about 520–620 TFLOPS, or roughly 35–45% of peak. Still low, but not 15%. GPU utilisation was about 98%, so the job was entirely compute-bound and not waiting for data.
+
+We also found out why compilation was being downgraded. The model automatically turns on breakable cudagraph in the engine, and once that is on, the compile mode is quietly reset to NONE, with only one inconspicuous log line. Next round we could turn that off and try compilation again.
+
+This round cost $0.70, leaving $19.91. Total used so far was $10.09, and we had actually paid $0.
+
+## 5. Comparing backends: Triton is 4.8 times slower, FlashInfer 21% faster
+
+Round 4 fixed compilation first: breakable cudagraph off, then mode=3. The downgrade was fixed, in that the mode stayed at 3 and the switch was off. But the model itself doesn't support torch.compile, the compiler did nothing, and cold start was 53.64/55.76 seconds with no improvement. Case closed on compilation.
+
+Round 5 compared three attention backends side by side. FA3 was still the fastest at 52.52/54.94 seconds. Triton took 252.0/252.41 seconds, about 4.8 times slower. With FlashInfer the engine wouldn't start because the image lacked nvcc, which is an environment problem and not a model incompatibility. That more or less exhausted the backends. One correction along the way: the default compile mode in vLLM 0.34.0 is already mode 3, not eager, so our earlier claim that "it runs eager by default" was inaccurate. On this model, mode 3 just spins without doing anything.
+
+Round 6 added nvcc to the image, and FlashInfer ran: cold start 41.09/43.8 seconds, about 21% faster than FA3, with a warm start of 2.14 seconds and about 12.2 ms per token. The 15-second target was still far away, though, at about 2.8 times. This round also left a clue. Torch was 2.14.0 and nvcc was 12.8, the two versions didn't match, and DeepGEMM had been disabled. That became the target for the next round.
+
+## 6. The last two rounds: read the source first, then decide whether to spend
+
+At this point the rule changed: **we would only use a GPU if we found a path that could be fixed or worked around.** Read the source first, then decide whether to burn money.
+
+Round 7 looked into DeepGEMM. Put simply, DeepGEMM only eats FP8 weights that come in blocks: each 128×128 block of weights has its own scale. Our model is per-tensor FP8, with one scale for the whole tensor. We read the vLLM 0.34.0 source file by file. The list of kernel candidates for per-tensor doesn't contain DeepGEMM at all; it only appears in the block-wise list. The block-wise path requires activations grouped by 128 and weights that carry a block size, and our model has neither. The nvcc warning from round 6 was a decoy. Making it disappear wouldn't change which kernel gets picked, and CUTLASS would still be doing the matrix multiplication. Conclusion: stop, don't use a GPU, and don't spend a cent.
+
+Round 8 looked into FlashInfer's FP8 linear kernel. It ranks first in the candidate list, so why wasn't it chosen? The source shows two doors. First, compute capability has to be 100 or higher, and the H200 is SM90 (90), so it fails at the first door. Second, activations and weights both have to be per-tensor, while our model's activations are dynamic per-token, so it fails at the second as well. Forcing the backend doesn't get around either one. CUTLASS is the first in the list to pass both. Same conclusion: stop, no GPU, not a cent spent. On the matrix multiplication side we were completely out of moves.
+
+**Case 2: the DeepGEMM red herring.** The nvcc warning in round 6 looked like "install a compiler and unlock a faster kernel". In fact it only covers one check, whether DeepGEMM is available. Even if that came back "yes", the kernel choice wouldn't change. Chase the warning and you burn money on a speed-up that doesn't exist. Reading the source costs time, not GPU money.
+
+All eight rounds in one table:
+
+| Round | Approach | Cold start (s) | Cost |
+| --- | --- | --- | --- |
+| Round 1 | Chunk size 262144 | Engine failed to initialise | $6.78 for the three rounds |
+| Round 2 | Chunk size 65536 | 50.92 | as above |
+| Round 3 | 65536 + compile mode=3 | 51.76 | as above |
+| Profiling | Locate the bottleneck | 51.94 (diagnostic) | $0.70 |
+| Round 4 | breakable cudagraph off + mode=3 | 53.64 / 55.76 | $0.46 |
+| Round 5 | Compare attention backends | FA3 fastest at 52.52 / 54.94 | $2.13 |
+| Round 6 | Add nvcc to the image, FlashInfer | 41.09 / 43.8 | $0.58 |
+| Round 7 | Read source: does DeepGEMM apply? | No GPU | $0 |
+| Round 8 | Read source: why wasn't FlashInfer's linear kernel picked? | No GPU | $0 |
+
+![Cold start across eight rounds against the 15-second target](/posts/hackathon-tuning/fig-01-ttft-en.png)
+
+Figure 3: cold start across the eight rounds. The target is 15 seconds and the best result is 41.09.
+
+That closed the tuning track: backends exhausted, compilation settled, no switch left for matrix multiplication. The best result is FlashInfer's 41.09 seconds, still about 2.8 times the 15-second target.
+
+## 7. Accuracy: no loss from FP8 so far. The bill: $0 paid
+
+Besides speed, we had to check accuracy ourselves. We scored the model with EvalScope on proxy question sets. (The official 190 questions aren't public, so this is a self-test on proxies and can't be equated with the official score.)
+
+| Benchmark | FP8 | BF16 |
+| --- | --- | --- |
+| AIME 2025 (30 questions) | 56.67% (17/30) | 46.67% (14/30) |
+| GPQA Diamond (50 questions) | 70% (35/50) | 68% (34/50) |
+| LiveCodeBench v6 (40 questions) | 42.5% (17/40) | 42.5% (17/40) |
+| BFCL v3 simple (50 questions) | 94.00% (47/50) | 96.00% (48/50) |
+| Total, 170 questions | 116 | 113 |
+
+![FP8 and BF16 accuracy on four proxy benchmarks](/posts/hackathon-tuning/fig-03-precision-en.png)
+
+Figure 4: accuracy on the four sets. FP8 gets 116 questions right in total, BF16 gets 113.
+
+One caveat. These four sets were run with max_tokens at 4096, and the truncation rate was 70% on AIME, 55–57.5% on LCB and 38–48% on GPQA, so many long chains of reasoning were judged on a truncated answer. For now, "no loss" is only a preliminary finding on proxy sets. We'll settle it after the 32K rerun in issue #6.
+
+FP8 actually came out 1.77 percentage points higher, but a paired test (McNemar, p≈0.55) says the difference isn't significant. The honest conclusion is that we can't measure a systematic accuracy loss from FP8 on the proxy sets. Average latency on BF16 is also about 27% higher than on FP8, so the lower precision saves time too. The 50 BFCL questions were run later, by pointing the official scoring tool bfcl_eval straight at a local endpoint. The platform's built-in route needed someone to approve a network-access card, and the card sat there for an hour and timed out, so wiring it up ourselves was quicker.
+
+**Case 3: we got the bill wrong.** For the first three rounds, a sub-agent estimated "about $1.6". When we checked the books, the real figure was $6.78, over 4 times as much. Waiting for deployment, retrying failed initialisations and containers not shut down promptly all cost money. At that burn rate, the remaining credit was enough for about 4.5 hours on an H200. Since then, every round's budget has included deployment and waiting time. There was also a false alarm: an email said "serve is using 10 cards". It turned out only one deployment was running and the other 6 were already stopped. An old and a new deployment had overlapped during handover, and autoscaling had briefly pushed usage to the limit. From then on we stopped the deployment right after each test and kept only one running at a time.
+
+![Cost of each tuning stage](/posts/hackathon-tuning/fig-04-cost-en.png)
+
+Figure 5: cost of each tuning stage. $20.39 used in total over the whole period, $0 paid.
+
+Another money-saving fix was in deployment. By default, Modal's serve function handles only one input per container at a time, so the 50 GPQA questions had been serialised, with throughput of only about 80 tokens/s. One line of concurrency config gave us 4 in parallel and 800–900 tokens/s, and GPQA went from 37 minutes to 3 minutes 7 seconds.
+
+The final bill: $20.39 used, $9.61 left and $0 paid, all covered by credit. Version 2 of the rehearsal test report is out, with its conclusion changed to "no loss from FP8".
+
+The tuning track is closed, but the contest hasn't been fought yet. Registration closed at midnight on 22 November with 104 people in 50 teams, which the organisers cut to about 26. The next thing that really matters is getting the contest machines, 4 of them with 8 Blackwell cards each, and retesting on real hardware straight away. The value of these eight rounds in the cloud is that they ruled out what not to try. Chunking isn't the bottleneck, compilation does nothing on this model, Triton is 4.8 times slower, DeepGEMM and FlashInfer's linear kernel can't get in, and FP8 shows no loss. When the real machines arrive, we pick up from FlashInfer's 41.09 seconds and keep going.
+
+![Timeline of the four contest rounds](/posts/hackathon-tuning/fig-06-schedule-en.png)
+
+Figure 6: timeline of the four rounds, with machines in place on 25 November.
+
+Source: Zhang Lu, "Eight rounds of tuning without a GPU" (《没有 GPU 的八轮调优》), translated from Chinese; [hackathon-infra repository](https://github.com/zhanglunet/hackathon-infra).

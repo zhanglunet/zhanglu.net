@@ -1,7 +1,8 @@
 ---
 import aboutZh from '../data/about.json';
 import aboutEn from '../data/about.en.json';
-import { getLangFromUrl, localizePath, altPath, stripLang } from '../i18n/utils';
+import { getLangFromUrl, localizePath, stripLang } from '../i18n/utils';
+import { getAlternate } from '../i18n/alternates';
 import { useTranslations, type UIKey } from '../i18n/ui';
 
 const lang = getLangFromUrl(Astro.url);
@@ -27,7 +28,8 @@ const isActive = (item: (typeof nav)[number]) =>
   item.base ? (item.base === '/' ? here === '/' : here.startsWith(item.base)) : false;
 
 const target = lang === 'en' ? 'zh' : 'en';
-const toggleHref = altPath(Astro.url.pathname, target);
+// 没有对应语言版本时退到栏目列表页，不会指向 404。
+const { href: toggleHref } = await getAlternate(Astro.url.pathname, target);
 const homeHref = localizePath('/', lang);
 ---
 <header class="border-b border-[var(--color-rule)] bg-[var(--color-paper)]">
