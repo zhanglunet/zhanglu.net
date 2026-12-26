@@ -389,6 +389,8 @@ pnpm run sync:auto     # 确认后一条龙
 
 `auto-sync-skills.sh` 的安全设计：**无改动不提交**（不产生空提交）、**构建不过就中止**（不推坏 commit）、
 **`--ff-only` 拉取**（遇到分叉停下来让人处理）、**只提交 `src/content/skills` 和 `src/content/skillsEn`**（不会顺手提交你工作区里的半成品）。
+拉取后会**自动装新依赖**（`pnpm install --frozen-lockfile`）；装失败只警告，能不能上线由构建决定。
+别去掉 `--config.confirmModulesPurge=false`：没有它，pnpm 要重建 `node_modules` 时会提问，无人应答就什么都不装却返回 0。
 仓库路径默认 `$HOME/zhanglu`，可用 `ZHANGLU_REPO` 覆盖。
 
 ### 5.4.2 sync 的六个坑（1–3 出过 07-27 事故，5 出过 07-28 事故，见 dev-log）

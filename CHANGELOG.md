@@ -9,6 +9,7 @@
 
 - 新增 4 个 Skill：`browser-skill`、`lark-sheets`、`lark-workflow-standup-report`、`runner-disk-cleanup`，中英双语。
 - 更新 8 个 Skill 的介绍：`ego-browser`、`lark-apps`、`lark-base`、`lark-contact`、`lark-doc`、`lark-drive`、`lark-im`、`lark-vc`。
+- Skill 自动同步拉取新版本后会自动安装新依赖，网站加依赖时不再因此停下。
 
 ## [0.4.0] - 2026-12-26
 
