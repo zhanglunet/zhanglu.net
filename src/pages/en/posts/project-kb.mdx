@@ -1,0 +1,131 @@
+---
+layout: ../../../layouts/Post.astro
+title: "Stop dumping documents into your knowledge base"
+description: "The more you pour into a knowledge base, the messier it gets. The trouble isn't how many documents there are, but that no piece of knowledge comes with where it came from."
+date: 2026-12-08
+lead: "The most painful part first: most knowledge bases don't die because nobody writes them. They die because once written, nobody uses them."
+readingTime: 12
+image: /posts/project-kb/cover-magazine-16x9.jpg
+---
+
+![A tangle of loose notes on the left being woven into an ordered map inside an open book on the right](/posts/project-kb/cover-magazine-16x9.jpg)
+
+Image: cover for this post, AI-generated.
+
+Someone new takes over an old system. The wiki has everything, except they can't find the one line they need to change. A search turns up ten documents with three numbers that contradict each other, and nobody can say which to believe. So the wiki gets thicker, people trust it less, and in the end nobody opens it.
+
+This post covers four things: how three generations of knowledge base went wrong; why one post in April 2026 made everyone look at the problem again; what researchers have actually measured, both for and against; and an approach that works, with two public cases and four iron rules. Every number comes with its source.
+
+## 1. A knowledge base isn't a pile of books, it's a compiled atlas
+
+Three misconceptions to clear up first.
+
+**Misconception one: a knowledge base is a search box.** A search box solves "can I find it". The hard part in a project is whether what you find is right, and whether you can use it as is. Ask "what's the timeout on this interface?" and the search box gives you ten documents that mention "timeout", with three conflicting numbers. Which one do you trust? It doesn't say.
+
+**Misconception two: a knowledge base is a RAG vector store.** RAG tears a thick book into single pages, puts a number on each and files them in a cabinet. When you ask something, it picks the few most relevant pages and hands them to the AI together. It can do a lot, but it isn't a knowledge base. RAG is a retrieval technique that finds and assembles on the spot. A knowledge base is a finished product, compiled in advance.
+
+**Misconception three: a knowledge base means pouring in all the documents.** The more you pour in, the bigger the problem: duplicated, outdated, contradictory and abandoned material, all mixed together. An AI reading that doesn't get smarter. It gets confused.
+
+So what is a knowledge base? An analogy: **not a pile of books but a compiled atlas; not a food market but ingredients prepped to a recipe.** It has four properties. It's compiled: not a heap of original documents but structured content that has been read, distilled and organised. It's linked: every conclusion can be traced to its source, down to the document or line of code. It maintains itself: when the code changes, it changes too, and when a mistake is found, someone fixes it and someone reviews the fix. And it's read directly by AI: its end users aren't only people but, even more, AI, which reads it as a desk reference while working.
+
+In one sentence: **a knowledge base is a curated, human-verified project encyclopaedia with source anchors, built up bit by bit from real needs, fed back into when work is done, and smarter the more it's used.** A "source anchor" means every business rule states where it lives in the code: which file, which method, which line. Without an anchor, the AI can only guess. "Feeding back" means that when you finish a requirement you write what you learned back into the base, so it gets fresher with use.
+
+## 2. Three generations, all tripped up in the same place
+
+Knowledge bases have been through at least three generations. Each started with good intentions, and each tripped in the same place: **not because things couldn't be stored, but because no person and no mechanism kept them correct and in use.**
+
+**Generation one: personal notes, defeated because maintenance was more tiring than note-taking.** The most famous is the Zettelkasten. The German sociologist Niklas Luhmann wrote about 90,000 cards in his lifetime and, with hand-numbering and cross-references, produced 70 books and more than 400 papers. The price was a great deal of time every day spent filing, which amounts to a second full-time job. For ordinary people it looks different. One practitioner saved 2,847 notes over about 300 hours, and in the end couldn't find a single quotation they clearly remembered saving. It's like bookkeeping. Keeping books isn't the goal, managing money is. If the books take more time than earning the money, the method has turned on you.
+
+**Generation two: the corporate wiki, defeated because nobody looks after a page once it's written.** Pages freeze when they're finished and go out of date as soon as the code changes. The same content gets written several times, and nobody knows which copy is authoritative. About 1% of people write almost everything (the "90-9-1" rule: 90% only read, 9% edit occasionally, 1% write nearly all of it). Search returns 200 irrelevant results, and looking is more tiring than not looking.
+
+**Generation three: RAG, defeated because chopping things up and reassembling them breaks the logic.** In 2024, Barnett et al. published an experience report at the CAIN conference, pinning down RAG's failure points one by one from three real cases:
+
+| Failure point | In plain words | An analogy |
+|---|---|---|
+| FP1 Missing content | The answer isn't in the base at all, but the AI makes one up anyway | No eggs in the fridge, but it insists on frying you one |
+| FP2 Missed the top ranks | The answer is in a document but doesn't rank high enough, so the AI never sees it | The book is in the library, but not on the recommended shelf |
+| FP3 Dropped in consolidation | It was retrieved, then squeezed out when the context was assembled | You bought the vegetables, then left them in the bag while cooking |
+| FP4 In context but not extracted | The answer is in the material, but it's too noisy or contradictory for the AI to pull out | The answer is on the exam paper, surrounded by crossings-out |
+| FP5 Wrong format | The answer is right, but unusable in that format | The right key, but it won't go into the lock |
+| FP6 Wrong level of detail | Too long-winded or too brief | You ask "what time is the meeting?" and get the full minutes |
+| FP7 Incomplete | Only half an answer | A recipe that stops halfway |
+
+The authors' conclusion matters: **RAG's reliability isn't designed in from the start. It evolves bit by bit in operation.** Don't expect to build a RAG system and be done. It needs continuous verification, correction and tuning, and that is exactly the piece of the puzzle a knowledge base has to supply.
+
+![Three generations of knowledge base, each failing for lack of upkeep, then the turn to compiled knowledge](/posts/project-kb/fig-01-evolution-en.png)
+
+## 3. The turning point: Karpathy says, compile it once
+
+On 2 April 2026, Andrej Karpathy (former head of AI at Tesla and a founding member of OpenAI) posted on X under the title "LLM Knowledge Bases". It got about 16 million views in 48 hours, and by late September had about 21.9 million views, 61,000 likes and 108,600 bookmarks. Two days later, on 4 April, he put up a Gist on GitHub. It contained no code, only an "idea file" describing what he wanted to do.
+
+His core claim comes down to this (paraphrased here from the Chinese version of this post, not quoted from him word for word):
+
+> Don't go back to the original documents to retrieve things on every question. Have the LLM **compile** the source material **once** into a persistent, interlinked Markdown wiki, and query only that wiki from then on. Knowledge is compiled once and kept fresh afterwards, not derived again on every query.
+
+Why did it get such a response? Because it landed right on the sore spot of all three failed generations: **hand the bookkeeping of maintenance to the LLM, and leave people to curate sources, ask good questions and make judgements.**
+
+His design has three layers, like three floors of a library. The first is the raw sources: immutable, read-only and the source of fact, like a rare-books vault where you may look but not alter. The second is the compiled wiki, pages written by the LLM that cross-reference each other, and these are the books readers actually open. The third is the rules file, which sets out the wiki's structure, page format, how new material comes in and how conflicts are handled, like a library's cataloguing rules. There are three operations. Ingest: new material enters the raw layer, and the LLM reads it and updates every related page. Query: check the index, read the relevant pages, synthesise an answer, and write good answers back into the wiki. Health check: regularly look for contradictions, outdated claims and orphan pages nobody links to. His own scale is about 100 articles and about 400,000 words for a single research topic, written and maintained by the LLM, with him hardly writing any of it directly. He also set the limits himself: **a bounded, curated corpus**, not the unbounded web.
+
+Two things are often misquoted, so here they are as verified. First, **"librarian" is not Karpathy's word.** A full-text search of the Gist doesn't find it. It's an analogy from commentators and the media. Second, **there is no code in the Gist.** It's only an idea file.
+
+The criticism is worth hearing too. The weightiest public reply to the post came from Twitter co-founder Jack Dorsey, who called it "a great idea file". The substantive criticism that drew the most attention in the Gist comments was four points from a commenter called @skynet. The table of contents will blow up the context window at around 100–200 pages. Large documents need pre-retrieval, which, ironically, is RAG. The rule for resolving contradictions isn't defined (when two sources disagree, who wins?). And the idea file is deliberately abstract, which is both a strength and a weakness.
+
+## 4. What researchers have measured: both sides
+
+This is the hardest-edged section of the post: what has actually been measured. Every figure has a source, and the wording has been checked against the papers.
+
+**For: giving the right context matters more than giving a lot of it.** In June 2026, Zhang et al. published SWE-Explore, covering 848 real issues, 203 open-source repositories and 10 programming languages. The number quoted most is **r = +0.95**, and it's easy to get wrong, so precisely: it is **the correlation between context efficiency and downstream repair success**. The larger the share of the supplied lines that are truly core, the more likely the fix succeeds. It was measured on a shared subset of 150 issues. It is **not** the correlation between "a structured map in itself" and the success rate. The evidence for structured methods is separate: the structure-aware CoSIL reaches a line recall of **0.788**, against only **0.15–0.19** for general-purpose agents, roughly 4 times higher. Other correlations are similarly high: +0.928 for how useful the first hit is, and +0.925 for hitting the right file. In one sentence: **"less but accurate" predicts success better than "more and complete".**
+
+Microsoft's FastContext reached a similar conclusion: supplying only the minimal evidence cuts tokens by up to 60%. Lulla et al. measured that a concise, human-written project description cut the AI's median time on task by **28.6%**.
+
+**Against: three sets of numbers we have to be honest about.** First, a pure wiki loses detail. On FinanceBench a wiki alone scores only **0.64**, below RAG's **0.72**. But add the 5 pages of source documents it cites, and the wiki jumps to **0.79**. Those anchors are the 0.15 difference. Second, automatically generated context files get in the way. In a controlled experiment at ETH Zurich, LLM-generated context files lowered the success rate by **3%** and raised cost by more than **20%**. Only human-curated ones brought an improvement. Third, graph methods aren't a cure-all. GraphRAG-Bench (4,076 questions) shows text chunks at 60.9 against 60.1 for graph methods on simple fact retrieval, basically a tie. On complex reasoning it's 42.9 against 53.4, and on contextual summarisation 51.3 against 64.4, with graph methods winning both.
+
+Put together, three sentences: **curation helps, but compiling loses detail; automatic generation gets in the way; there's no single winner, and combining works best.**
+
+![Evidence: curation helps, but compiling loses detail](/posts/project-kb/fig-02-evidence-en.png)
+
+## 5. An approach that works: first build a road you can drive on
+
+When you bring this to a company's existing systems, there are three concrete hurdles. Business rules aren't in documents but scattered across code, processes and the heads of veterans. Existing systems easily have several hundred core tables, and nobody can describe the whole. And proprietary frameworks have no public material, so the AI can't make sense of them, and digging through code each time is too slow.
+
+The way that works is **incremental**. Give up on "spend a few months mapping everything, then start work". Build the smallest complete context for a real business requirement, get the whole process running, and let the "knowledge flywheel" expand it as it turns. An analogy: don't survey the whole mountain before building a road. Build one road you can drive on, because building the road is itself surveying.
+
+It takes three steps: **take 1 requirement that has already shipped as a dry run, to set up the base; take 1 real new requirement through the whole process; then roll through 10 or more requirements to accumulate in bulk.**
+
+Three supporting practices go with it. **A two-level index**: a master table of contents plus a description page in each directory, with any file over 500 lines automatically split into a directory. This directly answers the criticism that the table of contents will blow up the context. **Four development modes**: choose by complexity. Work across several repositories, state machines and core security gets the full process, a small change in one module gets the light one, and configuration changes and pure UI tweaks step down further. You don't run the full process to change the text on a button. **Three layers of content**: the business scenario backbone uses only business language and never copies physical table names. The base of knowledge atoms holds terms, interfaces and standards. Code anchors are the glue, and every hidden piece of logic must be marked with "file path :: method name :: line number".
+
+## 6. Two public cases
+
+**Case 1: req-code-kb. If you're cooking one dish, prep only for that dish.** This is an open-source project under the MIT licence. It builds the base per requirement instead of pouring in the whole repository: one requirement gets one knowledge page with the smallest complete context. The blind test used a real requirement from click (add `context_settings` to `CliRunner.invoke()` to resolve a name conflict over `color`). Out of 134 files it listed only 10, at 7,216 tokens. It hit 3 of the 5 files that were really changed, and the top search result scored 0.261. The method is standard-library parsing plus a hand-written ranking approach, with an 8,000-token budget and two human gates: nothing enters the base until a person presses confirm, and nothing counts until it passes the blind test. An honest note on the gap: it missed `docs/testing.md`, because a long document was scored as a single unit and the signal got diluted. The fix is to split by section before indexing, and that isn't finished yet.
+
+**Case 2: mba. When a score changes, you can say at once which news item changed it.** This is an open-source brand audit library, with its site at mbabrand.com. It runs versioned audits on 24 brands: 5 judges score independently on 7 dimensions through 5 lenses, unable to see each other's scores, and then a lead judge synthesises. The update mechanism is called EVOLUTION. If there is an earlier report, it consumes only the public-opinion events not yet consumed, rescores only the dimensions that changed and bumps the version by 1, and old snapshots are kept forever. The most important rule is that **AI classifies but doesn't change scores, and people review the code diff**. The merge is the human gate.
+
+Measured figures: Apple went from 221/250 in v1 (2026-07-16) to 222/250 in v2 (2026-07-20), or **8.88, the highest in the audit's history**. The only dimension that moved was Signal, from 7.8 to 8.0, because of price rises across the line and approval of Apple Intelligence for mainland China. For Qi An Xin's v2: v1 had cited a 2023 figure of "about ¥6.7 billion in annual revenue", while the FY2025 annual report showed actual revenue of **¥4.392 billion**, and the total went from 185 to 175 out of 300. On public-opinion processing, of 145 candidates, 62 were adopted, 77 discarded and 6 marked low-confidence.
+
+| Repository | In one sentence | Signature move | Scale (as of late November 2026) |
+|---|---|---|---|
+| req-code-kb | A code knowledge base that builds minimal context per requirement | Nothing enters until a person confirms, plus a blind test | 134→10 files, 7,216 tokens, blind test 3/5 |
+| mba | Versioned brand audits | AI classifies without changing scores, people review the diff | 24 brands, Apple's 8.88 the highest on record |
+
+![The two public cases side by side](/posts/project-kb/fig-03-cases-en.png)
+
+## 7. Four iron rules and one acceptance standard
+
+After all that, it comes down to four iron rules. They aren't slogans. They're what the cases, papers and failure modes above have in common:
+
+1. **Build per requirement, don't pour in the whole repository.** Build the smallest complete context only for the requirement in front of you. SWE-Explore showed that the leaner the context you give the AI, the higher the bug-fix success rate, with a correlation of r = +0.95.
+2. **Write the text in plain language, and always attach code anchors.** FinanceBench showed a wiki alone at only 0.64, jumping to 0.79 with the 5 source pages it cites. Those anchors are the 0.15 difference.
+3. **AI does the legwork; people set the standard and make the call.** Extraction, organising and comparison go to the AI. But what may enter the base, whether definitions are right and whether something can go live must be decided by a person or by hard-coded rule scripts. ETH Zurich's results pour cold water on blind auto-generation: letting AI generate context files lowered the success rate by 3% and raised cost by more than 20%.
+4. **Feed back as soon as you finish, and it gets smarter with use.** Update the knowledge page before a code change goes live, and add freshness reviews at 30, 90 and 365 days. With a concise project description written by a person, the AI's median time on task dropped by 28.6%.
+
+Acceptance has three levels, each building on the last: **having heard about it doesn't count → getting it running and resolving doubts → only when it's been rerun does it count as an asset.** The only acceptance standard fits in one sentence: **another person can rerun it using only your template and the guide to filling it in, without asking the author.**
+
+Last, a list of honest caveats for anyone who wants to try this. Retrieval will miss things (long documents and chopped-up ones both have a price). Compiling loses detail, and once something an AI made up gets into the wiki and other pages cite it, it spreads from page to page like a rumour. The only remedy is anchors plus human verification. And it isn't free: building one graph took 281 minutes (on a podcast corpus). Before rolling it out, do the sums first: for the cost of one compile, how many queries' worth of savings do you get back?
+
+Three sentences to take away:
+
+- **What gets lost isn't the file, it's where things came from.**
+- **Without anchors the AI guesses; with anchors it looks things up.**
+- **Feed finished requirements back into the base, and it gets smarter with use.**
+
+Source: Zhang Lu, "Stop dumping documents into your knowledge base" (《别再往知识库里倒文档了》), translated from Chinese. Condensed from *Project knowledge bases: from "can't store it" to "someone else can rerun it": background, evolution, evidence and practice* (about 39,000 Chinese characters), with sources given for its figures; for the open-source cases see [req-code-kb](https://github.com/zhanglunet/req-code-kb) and [mba](https://mbabrand.com).

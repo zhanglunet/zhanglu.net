@@ -1,0 +1,133 @@
+---
+layout: ../../../layouts/Post.astro
+title: "One line in a group chat, and a 12-episode drama went into production"
+description: "One line in a group chat, and a 12-episode short drama went into production: three bots pick up their own work and hand it in, and people only press a couple of buttons where it matters."
+date: 2026-12-10
+lead: "The wildest part first: one line in a group chat, and a 12-episode short drama went into production. Script, character looks, voice-over, finished cut: three bots pick up their own work and hand it in, and people only press a couple of buttons at the points that matter. That same line first becomes a confirmation card, then four review cards, and finally a delivery card."
+readingTime: 6
+image: /posts/drama-bot-demo/cover-magazine-16x9.jpg
+---
+
+![Three robots on a film set, one holding a storyboard, one behind the camera, one adjusting a light](/posts/drama-bot-demo/cover-magazine-16x9.jpg)
+
+Image: cover for this post.
+
+This post is about the logic behind that one line: what a task network is for. The answer fits in a sentence: **break a big job into small ones, send each to the right person (or the right bot), leave evidence at every step, and account for every cent.** The short drama is just the example I use to explain it.
+
+## 1. The short answer: what a task network does
+
+Think of a task network as a workshop foreman plus an assembly line. You hand the foreman one sentence, and six things happen: split, dispatch, gate, budget, verify, record.
+
+- **Split**: turn "make a short drama" into jobs small enough to do.
+- **Dispatch**: send each job to the person, or bot, that does that kind of work.
+- **Gate**: put checkpoints at the critical spots. If something can't pass, it stops and waits for a person.
+- **Budget**: set the budget up front, with rules for what has been spent and what happens on an overrun.
+- **Verify**: finished work gets inspected. It passes, or it goes back for rework.
+- **Record**: write down every step, so you can trace back when something goes wrong.
+
+The next six sections take these one at a time, each with the drama as the example.
+
+## 2. Split: how one sentence becomes 12 episodes × 16 steps
+
+Splitting work is like cutting a cake, except you don't stop after one cut. First you cut it into 12 pieces (episodes), then cut each piece into 16 smaller ones (steps), with 4 shots per episode moving in parallel. After that, every episode is its own work order. If one episode hits a problem, only that episode is stuck, and the other 11 carry on.
+
+**Case 1: episode 1 of *Armed into Qin* (《持械入秦》).** Here is one that has already run to completion: a wuxia-fantasy period piece, episode 1, "The Inked Blade Breaks Hangu Pass". This is what the smallest unit looks like after splitting:
+
+| Item | Value |
+| --- | --- |
+| Genre | Period wuxia fantasy |
+| Shots | 5 |
+| Length | 69.41 seconds |
+| Frame size | 1080×1920 |
+| Frame rate | 30 fps |
+| Encoding | H.264 / AAC |
+| File size | 4.6 MB |
+| Machine score | 96 |
+| Subjective score | 4.8 out of 5 |
+
+Watch the full cut (69.41 seconds) here: https://video.anp.pub/media/exec-01M7RY7GHCXJHC2A1MPEFMFSEX-ep-01/final.mp4
+
+The cut sits on a public episode page that anyone can open. What makes this episode special isn't the score. It's that it grew out of one line in a group chat: the same line became a confirmation card, then four review cards, then a delivery card. Every step is on record, so wherever it gets stuck, you can trace it.
+
+Splitting has one benefit: once a big job becomes small jobs, each small job has someone to do it and someone to check it. Before the split, "make a short drama" is empty talk and nobody knows where to start. After it, 12 episodes, 16 steps and 4 shots each have a name and a ticket.
+
+## 3. Dispatch: how three bots pick up work
+
+Dispatch works like a restaurant kitchen. The waiter takes the order, and tickets go to whoever does the frying, the chopping and the plating. Nobody grabs anyone else's job. Here the waiter is the coordinator bot, and two others do the kitchen work:
+
+| Bot | What it does | Where its work comes from |
+| --- | --- | --- |
+| Drama coordinator | Takes orders; sends confirmation, review and delivery cards | The group chat |
+| Poster Master | Produces character looks and posters | The coordinator |
+| LiveAd video bot | Renders video, adds voice-over, edits the final cut | The coordinator |
+
+The coordinator is the only one that speaks in the group. The other two work backstage and never talk to people directly. So how does work reach them? Every step is posted as open, and whoever is free claims it. Poster work is posted for Poster Master, video work for the video bot. They claim it, do it and hand it in. The bots check rendering progress every 60 seconds and send the review cards as soon as the first episode is out, so nobody has to sit there refreshing.
+
+The benefit of dividing the work is that each bot does one thing. If the coordinator breaks, you swap the coordinator and leave posters and video alone. If rendering is slow, only the video step is affected.
+
+One more thing to be clear about: the bots only pass messages and show buttons. They don't score anything, don't touch the business database, don't push work through gates and don't touch billing state. Dispatching, reviewing and accepting still come down to a person pressing a button.
+
+## 4. Gate: what the 20,000-yuan line is for
+
+A gate is like a motorway toll. Under ¥20,000 you're in the electronic lane and the barrier lifts by itself. Over ¥20,000 you go to the staffed booth. Here, if the contract total stays within ¥20,000, the machine lets it through; above that, a person has to confirm. The point of the gate isn't saving money. It's letting the machine know when to stop and wait for a person. That ¥20,000 line is the boundary between machine and human.
+
+The seven-question confirmation card at kickoff is a gate too. Before anything is shot, it asks about seven things: genre, number of episodes, episode length, frame size, voice-over, script and delivery. Once all seven are answered, you press "Confirm project" and the order goes out. If they aren't, nothing gets made.
+
+**Case 2: the script confirmation card for *After the Journey West* (《西游后记》).** This card, sent at 19:20 on 18 November, is the evidence of the first full run after we fixed a bug where the flow silently failed to fire. Gates need checking too. Only after testing one do you know that it really stops what it should and really lets through what it should.
+
+Protection against accidental triggers is another gate. Group messages that don't @-mention the bot, and messages sent by bots themselves, are all ignored. Our hourly-report bot used to get set off by accident, so this gate was added after we'd learned the hard way.
+
+| Item | Value |
+| --- | --- |
+| Episodes | 12 |
+| Steps per episode | 16 work orders |
+| Shots per episode | 4, in parallel |
+| Budget gate | Contract total ≤ ¥20,000 passes automatically |
+| Actual spend on this order | Only 1.8% of the budget |
+
+## 5. Budget: how the money is managed
+
+This part is like a household ledger. Every expense is written down, and spending stops when it goes over. The budget is managed in four steps:
+
+1. **Set the ceilings first.** Before production starts, three things are fixed: the ceiling on the contract total, the ceiling on model inference tokens, and which cost centre the budget belongs to. Without fixed ceilings there is nothing to measure against.
+2. **Freeze on acceptance.** Once an order is accepted, the platform's books are frozen. Execution only changes its own mapping table and never touches the platform's gates or its three states. In other words, halfway through the job the money ledger is locked and nobody can alter it.
+3. **Three levels of protection on overrun.** What happens if spending goes over? Three levels, from light to heavy:
+
+| Protection | What the machine does | In plain words |
+| --- | --- | --- |
+| Warn and cap | Sends a warning, then caps the spend | You can keep working, but you can't spend more |
+| Suspend and alert | Stops and waits for a person to look | Stop here until someone decides |
+| Block further dispatch | Sends out no new work at all | The money's run out, so no new jobs |
+
+4. **Usage is tracked per bot.** The resources, tokens, time and money each bot used, and its first-pass rate, all roll up into one ledger. The next time work is dispatched, that ledger is checked first. Whoever does good work cheaply gets more of it. Whoever is slow and expensive gets less.
+
+This order spent only 1.8% of its budget, so none of the three protections came into play. Not being used isn't the same as not being there, though. You never notice a budget in normal times, and when something goes wrong it is all you have to fall back on.
+
+## 6. Verify: what the review and delivery cards are for
+
+Verification is quality control. Every dish gets tasted before it leaves the kitchen, and goes back in the pan if it isn't good. Here there are two checks:
+
+- **Shot review cards**: four are sent once the first episode is rendered, each with the character look and a voice-over sample. Approve it, or redraw that one shot. Only that shot is redone, not the whole episode.
+- **Delivery card**: sent only when all four shots have passed, with an mp4 link inside. Feishu cards can't embed video playback, so it's a link. Accept it, or send it back.
+
+**Case 3: the C1 shot review card.** This is the card you see most in the group. It appears as soon as the first episode is rendered, the reviewer presses approve or redraw, and the show moves on. A redraw touches just one shot, which is where this process saves the most money: fix what's wrong, and don't tear everything down.
+
+Confirming, reviewing and accepting aren't tied to fixed roles. Anyone in the group can press these buttons. Whoever is around does the review, with no waiting for one particular person. That was a deliberate decision: roles are flexible, the allowlist check stays, and a button pressed by someone outside the group is still refused.
+
+## 7. Record: every step leaves a trace
+
+Records are like parcel tracking numbers. Every parcel has one, so if it goes missing you can find out where it got stuck. Here, every stop along the way for that one line is recorded: the confirmation, review and delivery cards, the order, the contract, the budget and the usage ledger. If something is stuck, the records show where. Who approved, and who asked for a redraw, is there too.
+
+The public [production floor page](https://video.anp.pub/) lays these records out for you to see. Open it and you won't find a concept image. You'll find a pipeline that has already run end to end, showing how far each step has got, who claimed which step and how much it cost.
+
+You don't notice the value of records in normal times. You notice when something goes wrong: nobody has to rely on memory for "who let this through?" You just look it up.
+
+---
+
+Back to that opening line. The logic of a task network is six things: split, dispatch, gate, budget, verify, record. One sentence goes in and 12 episodes come out, with someone able to call a halt at every step and every cent accounted for.
+
+One line in a group chat, and a 12-episode drama went into production. The second half of that sentence is: and once it starts, someone can call a halt at every step.
+
+---
+
+Source: Zhang Lu, "One line in a group chat, and a 12-episode drama went into production" (《群里一句话，12 集短剧就开拍了》), 2026-12-10, translated from Chinese. This tells the story and is not a status report: 12 episodes is the designed scope, and episode 1 has been finished. The original is archived at [zhanglunet/wechat-articles](https://github.com/zhanglunet/wechat-articles/tree/main/articles/2026/2026-11-24-drama-bot-demo).

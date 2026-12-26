@@ -4,7 +4,8 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import aboutZh from '../data/about.json';
 import aboutEn from '../data/about.en.json';
-import { getLangFromUrl, altPath } from '../i18n/utils';
+import { getLangFromUrl } from '../i18n/utils';
+import { getAlternate } from '../i18n/alternates';
 
 interface Props {
   title?: string;
@@ -22,8 +23,12 @@ const fullTitle = title ? `${title} · ${about.name}` : `${about.name} — ${abo
 const desc = description ?? about.bio;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = image ? new URL(image, Astro.site) : undefined;
-const zhHref = new URL(altPath(Astro.url.pathname, 'zh'), Astro.site);
-const enHref = new URL(altPath(Astro.url.pathname, 'en'), Astro.site);
+const zhAlt = await getAlternate(Astro.url.pathname, 'zh');
+const enAlt = await getAlternate(Astro.url.pathname, 'en');
+const zhHref = new URL(zhAlt.href, Astro.site);
+const enHref = new URL(enAlt.href, Astro.site);
+/** 只有两语都在才自动跳、才输出 hreflang；只有一种语言的页面让访客留在原地。 */
+const hasBothLangs = zhAlt.exists && enAlt.exists;
 const htmlLang = lang === 'en' ? 'en' : 'zh-CN';
 ---
 <!doctype html>
@@ -35,9 +40,13 @@ const htmlLang = lang === 'en' ? 'en' : 'zh-CN';
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="alternate" type="application/rss+xml" title={about.name} href={lang === 'en' ? '/en/rss.xml' : '/rss.xml'} />
     <link rel="canonical" href={canonical} />
-    <link rel="alternate" hreflang="zh-CN" href={zhHref} />
-    <link rel="alternate" hreflang="en" href={enHref} />
-    <link rel="alternate" hreflang="x-default" href={zhHref} />
+    {hasBothLangs && (
+      <>
+        <link rel="alternate" hreflang="zh-CN" href={zhHref} />
+        <link rel="alternate" hreflang="en" href={enHref} />
+        <link rel="alternate" hreflang="x-default" href={zhHref} />
+      </>
+    )}
     <title>{fullTitle}</title>
     <meta name="description" content={desc} />
     <meta property="og:title" content={fullTitle} />
@@ -48,7 +57,7 @@ const htmlLang = lang === 'en' ? 'en' : 'zh-CN';
     {ogImage && <meta property="og:image" content={ogImage} />}
     <meta name="twitter:card" content="summary_large_image" />
     {ogImage && <meta name="twitter:image" content={ogImage} />}
-    {!noLangRedirect && (
+    {!noLangRedirect && hasBothLangs && (
     <script is:inline>
       // First visit: adapt to the browser language. After a manual switch, remember the choice and stop auto-redirecting.
       (function () {

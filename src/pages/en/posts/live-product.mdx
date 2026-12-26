@@ -1,0 +1,145 @@
+---
+layout: ../../../layouts/Post.astro
+title: "Living products: software that grows by itself"
+description: "The next form of software isn't a smarter chat box. It's a living product that grows by itself: agent plus ontology plus harness, so that exploration settles into code."
+date: 2026-12-09
+lead: "The conclusion first: the next form of software isn't \"a smarter chat box\". It's a living product that grows by itself. By day, agents explore new needs. By night, the paths that worked are turned into code. In the morning, people come in and review. The more it's used, the more practised it gets, and the cheaper it becomes."
+readingTime: 12
+image: /posts/live-product/cover-magazine-16x9.jpg
+---
+
+![A sapling growing out of a stack of translucent blocks and gears](/posts/live-product/cover-magazine-16x9.jpg)
+
+Image: cover for this post.
+
+## 1. Two ways to be dead
+
+At a product review, the item on the table was an AI operations analytics product. It opened on six standard dashboards, and you had to scroll down to reach "ask your data with AI". New tools really had sped up its development, but the result was still an old thing: fixed dashboards in front, intelligence behind. Someone in the meeting asked whether the software product itself should also be built around AI.
+
+To answer that, you have to avoid two ways of being dead. **The first is dead software**: workflows, reports and dashboards are hard-coded, frozen at delivery, and as soon as the customer's needs change it all goes back to the furnace. **The second is an agent stuck in a dead loop**: a pure agent solution starts from zero every time. Take one weekly report. In week one it works out the intent, explores the data, generates SQL and draws charts, and in week two it does exactly the same again. It has no memory and never gets practised. On weaker models, the same task may succeed only seven or eight times out of ten. That's tolerable for looking up a number, and unacceptable for writing to a transaction system.
+
+## 2. One formula: Agent + Ontology + Harness
+
+**Agentic AI = Agent + Ontology + Harness.** This describes how a product works, not three pieces of software stacked together. **The agent** understands intent, plans actions and builds new capabilities, with conversation as its main entry point. **The ontology** defines the business world for the agent, and it has two sides. **The descriptive side** says what the business world is: objects, relationships, rules, permissions. **The operational side** says how it runs: canonical tables, views and atomic actions, where the agent can query, simulate, and change state through constrained operations. **The harness** is the environment for generating capabilities, designed around the ontology: domain skills, typed command-line tools, spec templates, isolated trial runs, rule tests, capability registration, version control and evidence of execution.
+
+An analogy: **the ontology is a city's map and traffic rules, the harness is the construction crew's tool room and inspection station, and the agent is the chief engineer who understands city planning.** The main roads rarely change, while shops and signs can change every day. Every change has to pass inspection and be registered.
+
+Start by separating what must stay consistent. The ontology is what's stable, and capabilities are what change. An ontology can come from two places. **Distilled by scanning**: the agent first scans existing databases and interfaces and gradually distils an ontology. **Pre-built**: for a new scenario, it ships with the product. Change itself has three levels. **Session level** is assembled on the fly and thrown away after use. **Feature level** is a verified capability registered as a versioned, reusable tool, and this is where most "crystallisation" happens. **Ontology level** modifies objects, relationships or state structures, is upgraded by version, and needs review and migration.
+
+## 3. The central reversal: expensive slow thinking, cheap fast thinking
+
+In cognitive science, **System 1 is fast thinking** and **System 2 is slow thinking**. Most existing AI research puts large models under System 1. For enterprise software, this discussion paper argues for **the reverse: large-model inference is the expensive, slow, probabilistic System 2, and deterministic code is the cheap, fast, accurate System 1.**
+
+There are three reasons. The first is **cost structure**. Traditional software runs on CPUs and behaves like a calculator: limited in what it can express, but accurate, fast and cheap. Large models run on GPU clusters, and every instruction uses a group of GPUs for one round of inference. The second is **trustworthiness**. Deterministic code can be tested, audited and rolled back, and that's what allows it to be trusted in transaction systems. **Case 1: practice in a transactional system.** A free-exploring agent worked well on a strong model, but after a change of model the same task succeeded only seven or eight times out of ten. The team then switched to "have the agent crystallise the action into a script", and execution used almost no tokens and no longer depended on what the model could do. The third is **how things fail**. When a deterministic solution fails, it fails visibly. When a generative one fails, you often get a plausible-looking wrong answer, which is more dangerous for the business. In dbt's 2026 benchmark, querying through a semantic layer was 98%–100% accurate, against 84%–90% for having a large model write SQL directly.
+
+So the default path for a product should be: **ask first whether System 1 can handle it, and only if it can't, hand it to System 2.**
+
+One term here is easy to misread: "agent degradation". What it precisely means is that **for a given capability, the agent moves from explorer and developer to dispatcher and executor**, saving expensive reasoning for where it's really needed. It isn't a criticism. An expert turns common situations into muscle memory and only thinks hard about exceptions. A product that gets more practised with use is one whose library of System 1 capabilities keeps growing while its share of System 2 calls keeps falling.
+
+## 4. Explore, then crystallise: when is experience worth turning into code?
+
+Exploration and crystallisation form a loop. One full turn takes six steps:
+
+| Step | What happens | Executed by |
+|---|---|---|
+| ① Route | Check first whether a crystallised capability matches | Router (lightweight) |
+| ② Execute | On a match, call it directly and write evidence of the run | System 1 |
+| ③ Explore | No match, or the environment changed: the agent works out the intent and tries things | System 2 |
+| ④ Verify | The result goes through harness tests and is checked against samples | Harness |
+| ⑤ Crystallise | If it meets the criteria, generate code or a skill, then register and version it | System 2 → System 1 |
+| ⑥ De-crystallise | The capability errors, definitions change or the environment changes: hand it back to System 2 to explore again | System 1 → System 2 |
+
+**Crystallising** turns a path that worked into deterministic code. **De-crystallising** hands it back to System 2 when a crystallised capability goes wrong. The two convert into each other. If the business is expected to change a lot soon, run it with an agent for now. Once it settles, step it back down to code.
+
+Not every exploration is worth crystallising. There are four criteria (**F-V-S-R**). **Frequency**: how many times it will be called again within a foreseeable period. **Verifiability**: whether the result can be checked automatically with samples, assertions or reconciliation. **Stability**: whether input structure, business definitions and dependent interfaces will hold for a while. **Risk**: whether the path writes to production state. Writes need stricter testing, but they also pay off most once crystallised.
+
+Say each run of a path costs c₂ on System 2 (tokens plus GPU time, plus the expected cost of retrying failures) and c₁ once crystallised (usually far less than c₂). The one-off cost of crystallising is K, and maintenance costs M. With n expected calls, crystallising is worth it if and only if:
+
+> **n > n∗ = (K + M) / (c₂ − c₁)**
+
+In one sentence: **crystallise only when the expected number of calls exceeds the threshold.** Three things follow. c₂ must include the cost of failure, K can be spread over idle night-time compute, and M is determined by stability.
+
+## 5. Two kinds of harness, two battlefields
+
+There are two kinds of harness, and the distinction matters. **A coding harness is for making tools.** It constrains the agent to generate deterministic code, using spec templates, coding standards, test frameworks, builds and regression tests. What it produces is command-line tools, MCP tools and SQL views. It is the production line from System 2 to System 1. **An agent harness is for getting things done with tools.** It constrains how the agent uses existing tools to do business work: the catalogue of available tools, business rules, preconditions, permissions, approvals and evidence requirements. It is the user manual for System 1 capabilities. Many teams have the first and lack the second. A living product needs both built in.
+
+The same paradigm plays out differently on two battlefields. **The data domain** (analysis, asking questions of data) is read-only and tolerates repeated attempts. Verification focuses on definitions, data permissions, results and performance, and things crystallise into parameterised SQL, semantic views and dashboard configuration. **The transaction domain** (placing orders, follow-ups, handovers) writes production state and has to enforce consistency. Verification focuses on state preconditions, concurrency, idempotency, transactions, approvals and recovery from exceptions, and things crystallise into typed commands with idempotency keys and compensation.
+
+**Case 2: an internal data analytics product.** It first crystallised a set of dashboards specific to the company as its main interface, allows drill-down exploration on top of them, and also supports standalone exploration outside the crystallised scenarios. The transaction domain is harder but pays off more, because it moves write operations, the ones that need certainty most, out of the probabilistic world and back into the deterministic one.
+
+Two more lessons. How tightly a harness constrains an action should be proportional to the action's risk. And layered self-optimisation should start with skills, then orchestration, and leave prompts for last.
+
+## 6. Explore by day, crystallise by night, review in the morning
+
+Compute clusters serve real-time inference by day, and large numbers of GPUs sit idle at night. Compute that has been paid for and produces nothing is a sunk cost.
+
+Night work has two layers. **Task orchestration** on top handles convergence conditions and stop-loss. **Resource scheduling** underneath lets low-priority jobs backfill idle resources.
+
+One important finding of the workshop, though, was that **the bottleneck isn't the scheduling below but the layer above, which can't handle long-running tasks.** Existing platforms cope with interactive requests, but they can't plan for themselves and keep pushing a multi-day goal forward, and all the conversational context is lost when work passes between tools. There are three ways to break through. **A strong model plans and weaker models execute, with the context never leaving the agent.** **Attach shared context**, so that individual session memory settles into a team knowledge base. **Issue-driven collaboration between roles**: requirement documents and task breakdowns go into Git, with dispatch, execution and review kept separate, so one task can run by itself for a whole afternoon.
+
+And the real use of night-time compute isn't only batch jobs. It's **crystallisation**. Exploration by day leaves evidence. At night, the day's traces are reviewed in bulk, candidate paths are filtered with F-V-S-R, and code is generated and tested in an isolated environment. The next morning, a person reviews the result and it gets registered. This rhythm moves the crystallisation cost K onto idle compute with a marginal cost close to zero. Anthropic's Dreaming mechanism supports this direction, but it produces text manuals, whereas this paradigm asks for deterministic code that can be tested.
+
+## 7. No hidden channels
+
+When several agents collaborate through direct connections, their communication often leaves no logs: "we have no idea what they're saying to each other". Someone in the meeting drew an analogy from the virtual machine era, when you'd "slide in a board" between VMs to shut off the hidden channels. Agent collaboration needs a board like that too. OWASP's *Top 10 for Agentic Applications for 2026* lists insecure inter-agent communication as a risk of its own.
+
+There are two technical routes. **A gateway or switch**: all communication passes through a gateway that records every message, giving you audit and replay. One team built a prototype with a gateway in the middle, where a supervisor dispatches work and a manager handles resources. The unexpected bonus was one-click replay: the whole collaboration can be played back from start to finish. **A sidecar**: with no central gateway, a plug-in goes into each agent's framework layer and records communication on the side, much like a service mesh. This avoids a central bottleneck but requires every agent to accept the plug-in. Both routes should follow one principle: **coordination and instructions go through the switch, and bulky content goes through shared context.**
+
+Scale is handled by tiers. Direct connections are allowed inside a sandbox, traffic within an organisation goes through a switch or sidecar, and traffic between organisations must go through a gateway.
+
+The agent switch isn't an add-on to the paradigm. The communication logs it produces, and the token costs it measures per agent, are exactly the inputs needed by the harness's evidence layer and the break-even model. **Auditability is a precondition for crystallisation: exploration nobody can see can't be assessed, and so can't be crystallised.**
+
+## 8. Four-step delivery for forward-deployed engineers
+
+A forward-deployed engineer (FDE) should arrive on site with five kinds of base assets: a domain ontology package, an ontology twin with data contracts, atomic actions with command-line tools, a domain harness, and acceptance samples.
+
+Delivery takes four steps. **Step one: choose the first scenarios by business value.** Each has a business owner, a current baseline, a target result and acceptance samples. **Step two: map the ontology and define what's different about this customer.** Differences that can be parameterised go into configuration, different rules become a customer-level ontology extension, and missing core objects lead to a proposed ontology version change. **Step three: generate the initial application through the harness.** The scenario becomes a spec grounded in the ontology, and the agent generates the SQL, reports, commands or workflows, and the interface. The engineer's main job is correcting business semantics and results. **Step four: verify, release and set up the growth mechanism.** Verify in an isolated environment first, then accept against the customer's samples, then register the result as a versioned asset. Run logs and user corrections feed into the evidence and drive later iterations.
+
+Work on site has two outputs: **features** delivered to the customer, and **assets** flowing back into the product (new skills, new command-line tools, ontology extensions, new acceptance samples). The second is the key one, and an asset return rate can be used to measure a delivery team. Some commentators warn that a delivery model without a platform underneath degenerates into an expensive services company. Crystallisation is the answer to that: every exploration on site should settle into something reusable across customers.
+
+## 9. livepowers: the paradigm being put into practice
+
+This isn't only theory. **livepowers** is Superpowers for business agents, at livepowers.pages.dev, under the MIT licence. Its positioning in one sentence: it decides what to do, whether to crystallise it, and whether it counts as done.
+
+Its working loop is the previous sections put into practice. First it looks in the toolbox, and if there's a match it just uses it, at almost no cost. Only if there isn't does an explorer look for a way: it states clearly what's wanted, feels its way only within the business map, and goes through inspection when finished. Every step leaves a work log. If the path is a dead end, it stops when the budget runs out and someone else takes over. At night it goes through the logs and turns methods that succeeded repeatedly into new tools. In the morning people review, and what passes goes into the toolbox. There is also one iron rule: **whoever generates something is not the one who adopts it.**
+
+Its size, checked on 9 December 2026:
+
+| Plug-in | Skills | What it handles |
+|---|---|---|
+| livepowers-core | 5 | Entry point, routing and the main crystallisation loop |
+| livepowers-delivery | 7 | Delivery chain, acceptance gates and asset return |
+| livepowers-night | 2 | Planning night jobs and crystallisation reviews |
+| livepowers-ontology | 4 | Ontology scanning, evolution and role definitions |
+| livepowers-tooling | 3 | Writing skills, generalising them, and the tool harness |
+
+That's 5 plug-in directories and 21 skills, organised in the register as 4 packages, plus 3 role packs for finance, HR and sales. The skill names themselves are the paradigm's vocabulary: system1-first, crystallize-to-system1, explore-with-evidence… each one is a command you can run.
+
+Progress: one-command installation with npx has been through three rounds of real-world verification. The test suite is all green with 289 cases (checked in late October). Concise output is finished across the board (T1–T5 of PRD-046, cutting cost by 67%). Four T1 designs for standards alignment (#105 cross-tool sync checks, #106 the list of gaps against the spec, #107 a common configuration format, #108 a layering standard for skill packs) were merged as a batch on 31 October. Collecting evidence of real failures (T1–T5 of PRD-088, #421–#427) was fully closed by mid-November, with 19 cases run and written back. The most recent merges, on 21 November, were the acceptance report (PRD-094/T5, #242) and a five-part inspection kit for skill development artefacts (T1–T5 of PRD-575). As checked on 9 December, the repository has 0 open PRs and 0 open issues, and the latest merge to the main branch was on 21 November.
+
+What's still stuck: the actual submission to the official marketplace (the materials are ready and waiting for a go-ahead), and two open questions yet to be settled. One item in the interest of honesty: the tagline at the top of the README still says "20 skills", when there are now 21.
+
+Crystallisation doesn't have to be a philosophy. It can be the directory structure of a repository. Exploration leaves evidence, successful paths go into the register, and ones that stop working get de-crystallised, all as commands you can run.
+
+## 10. Closing: software that's alive
+
+Back to the opening question: what should a software product built around AI look like?
+
+It should be like an expert who keeps growing. Not a machine that only runs fixed programs, and not a novice who thinks everything through from scratch each time. It ships with an understanding of the business world. It thinks deeply about new problems and acts quickly and accurately on familiar ones, and every night it turns the day's experience into new instinct. It works with its peers in the open, and every word can be looked back on.
+
+Three warnings, though. First, **automatic crystallisation isn't trivial.** A 2026 study on automatically generating skills from interaction traces got a negative result: transfer failed, and it did worse than a simple frequency baseline. Crystallisation must go through test gates and human review, and in the early days it should mostly be "agent drafts, person reviews". Second, **progress in models may change the cost structure.** If inference gets several orders of magnitude cheaper, the break-even point rises, but determinism and auditability still matter in transactional scenarios. Third, **crystallised assets create technical debt of their own.** A large number of them needs version management, dependency tracking and a way to retire them, or the capability library becomes the new dead software.
+
+Only a product like this deserves to be called alive. Maybe in 12 months models will have advanced so far that all of this looks unnecessary. But as long as resources are scarce and demand is unlimited, putting the best intelligence where it's worth the most will remain the first principle of software design.
+
+---
+
+**Main references**
+
+1. Anthropic. Building Effective Agents. 2024-12-19. https://www.anthropic.com/engineering/building-effective-agents
+2. Anthropic. Effective harnesses for long-running agents. 2025-11-26. https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents
+3. OpenAI. Harness engineering. 2026-02-11. https://openai.com/index/harness-engineering/
+4. Agent Skills open standard. https://agentskills.io
+5. dbt Labs. Semantic Layer vs Text-to-SQL: 2026 Benchmark. 2026-04-07. https://docs.getdbt.com/blog/semantic-layer-vs-text-to-sql-2026
+6. OWASP. Top 10 for Agentic Applications for 2026. 2025-12-09. https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/
+
+Source: Zhang Lu, "Living products: software that grows by itself" (《活产品：会自己长大的软件》), 2026-12-09, translated from Chinese. Based on a discussion paper from an internal workshop, with details anonymised; livepowers progress is as checked on 2026-12-09. The original is archived at [zhanglunet/wechat-articles](https://github.com/zhanglunet/wechat-articles/tree/main/articles/2026/2026-12-09-live-product-agentic-ai).
