@@ -401,7 +401,7 @@ pnpm run sync:auto     # 确认后一条龙
    `/agents` 上的链接和 README 的安装配方双双 404）。现在只要**目录还在**就永不 prune，
    只报告为「⚠️ 不可读」。改这段逻辑时别把 `present` 这个 Set 合回 `seen`。
 3. **中英不对齐**：`sync` **只写中文侧**（`src/content/skills/`）。新同步进来的 skill 在
-   `src/content/skillsEn/` 里没有对应文件 → `/en/skills` 会少内容，而且**不会构建失败**（自动检查会报错，但不拦部署，见 §7.1）。
+   `src/content/skillsEn/` 里没有对应文件 → `/en/skills` 会少内容，以前构建照样通过，2026-12-26 起会构建失败、不上线（见 §7.1）。
    脚本打印「⚠️ 英文版缺失」清单；**`sync:auto` 现在遇到不对齐直接 exit 1 不推送**
    （07-26/27 两次只警告不拦，结果 zh 从 30 涨到 57、en 还是 30，静默少了 27 条上线）。
 4. **工作向 skill 会被无脑同步上公开站**：`~/.claude/skills` 里混着内部系统的 skill，
@@ -489,7 +489,7 @@ Cloudflare Pages "zhanglu-net" project
    ├─ Clone repo
    ├─ Detect packageManager (pnpm@9.15) → corepack 拉 pnpm
    ├─ pnpm install
-   ├─ pnpm run build                    ← astro build, 出 dist/
+   ├─ pnpm run build                    ← 中英对齐 + astro build + 死链 (见 §7.1), 出 dist/
    └─ 部署 dist/ 到边缘
         │
         ├─ https://zhanglu-net.pages.dev  (default subdomain)
@@ -519,8 +519,12 @@ Cloudflare Pages "zhanglu-net" project
 | 构建 | `pnpm run build` | |
 | 站内死链 | `pnpm run check:links`（先 build） | 页面、图片、锚点，以及 JSON / RSS / sitemap / llms.txt 里本站的绝对地址。不查外链 |
 
-⚠️ 它和 CF Pages 部署**并行**，直接推 `main` 时只报错、**不拦上线**。构建失败由 CF 自己挡；
-中英不对齐和死链要靠先开 PR 看结果再合并。
+**拦上线的是 `pnpm run build`**：它依次跑中英对齐 → `astro build` → 死链，任何一步不过就失败，
+CF Pages 用的也是这条命令，所以直接推 `main` 也拦得住，线上保持上一版。PR 预览同样会因此不生成。
+只想看半成品：`pnpm dev`，或 `pnpm exec astro build`。
+
+例外：build 里指向**不存在的 skill** 的死链只提醒、不拦（`check-links.mjs --deploy`），否则别处的旧链接会挡住
+skill 下架。GitHub 上的检查仍会报错，看到就去清理。别把这个例外去掉。
 
 PR 自动 preview：`<sha>.zhanglu-net.pages.dev` 或 `<branch>.zhanglu-net.pages.dev`。
 

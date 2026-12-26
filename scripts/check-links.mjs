@@ -4,7 +4,10 @@
  *
  * 不查外链：外站偶尔抽风、或对机器返回 403，会让检查时好时坏。
  *
- * 用法：先 pnpm run build，再 pnpm run check:links
+ * 用法：pnpm run check:links（要先有 dist/）
+ *
+ * --deploy：pnpm run build（也就是 Cloudflare 的构建）用的模式。指向已下架 skill 的死链只提醒、不算错，
+ * 否则别处还留着一个旧链接，下架就上不了线，不该公开的 skill 会继续挂在站上。
  */
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -12,6 +15,8 @@ import { fileURLToPath } from 'node:url';
 
 const DIST = join(dirname(fileURLToPath(import.meta.url)), '..', 'dist');
 const ORIGIN = 'https://zhanglu.net';
+const DEPLOY = process.argv.includes('--deploy');
+const SKILL_PATH = /^(\/en)?(\/api)?\/skills\/[^/]+\/?$/;
 
 if (!existsSync(join(DIST, 'index.html'))) {
   console.error('❌ 没有 dist/，先跑 pnpm run build');
@@ -69,6 +74,7 @@ function resolve(pathname) {
 }
 
 const dead = new Map();
+const removedSkills = new Map(); // 只在 --deploy 时用
 let checked = 0;
 
 function check(raw, from) {
@@ -82,7 +88,10 @@ function check(raw, from) {
   if (url.origin !== ORIGIN) return;
   checked++;
   const target = resolve(url.pathname);
-  if (!target) return report(raw, from, '页面或文件不存在');
+  if (!target) {
+    const list = DEPLOY && SKILL_PATH.test(url.pathname) ? removedSkills : dead;
+    return report(raw, from, '页面或文件不存在', list);
+  }
   const hash = url.hash.slice(1);
   if (!hash || hash === 'top' || !target.endsWith('.html')) return;
   let id = hash;
@@ -92,10 +101,10 @@ function check(raw, from) {
   if (!idsOf(target).has(id)) report(raw, from, '页面在，但锚点不存在');
 }
 
-function report(link, from, why) {
+function report(link, from, why, list = dead) {
   const key = `${link}（${why}）`;
-  if (!dead.has(key)) dead.set(key, new Set());
-  dead.get(key).add(from);
+  if (!list.has(key)) list.set(key, new Set());
+  list.get(key).add(from);
 }
 
 for (const [file, text] of html) {
@@ -122,13 +131,17 @@ for (const file of files.filter((f) => /\.(json|xml|txt)$/.test(f))) {
 }
 
 const inCI = Boolean(process.env.GITHUB_ACTIONS);
-for (const [link, sources] of dead) {
-  const from = [...sources];
-  const more = from.length > 3 ? ` 等 ${from.length} 处` : '';
-  console.log(`${inCI ? '::error::死链 ' : '❌ '}${link} ← ${from.slice(0, 3).join('、')}${more}`);
+function print(list, prefix) {
+  for (const [link, sources] of list) {
+    const from = [...sources];
+    const more = from.length > 3 ? ` 等 ${from.length} 处` : '';
+    console.log(`${prefix}${link} ← ${from.slice(0, 3).join('、')}${more}`);
+  }
 }
+print(removedSkills, '⚠️  指向不存在的 skill，请清理（不拦上线）：');
+print(dead, inCI ? '::error::死链 ' : '❌ ');
 if (dead.size) {
   console.log(`\n站内死链 ${dead.size} 条（检查了 ${html.size} 个页面、${checked} 个站内链接）`);
   process.exit(1);
 }
-console.log(`✓ 没有站内死链（检查了 ${html.size} 个页面、${checked} 个站内链接）`);
+console.log(`✓ 没有${removedSkills.size ? '其他' : ''}站内死链（检查了 ${html.size} 个页面、${checked} 个站内链接）`);
