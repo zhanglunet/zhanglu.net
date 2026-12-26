@@ -383,10 +383,10 @@ pnpm run sync:auto     # 确认后一条龙
 ```
 
 `auto-sync-skills.sh` 的安全设计：**无改动不提交**（不产生空提交）、**构建不过就中止**（不推坏 commit）、
-**`--ff-only` 拉取**（遇到分叉停下来让人处理）、**只 `git add src/content/skills`**（不会顺手提交你工作区里的半成品）。
+**`--ff-only` 拉取**（遇到分叉停下来让人处理）、**只提交 `src/content/skills` 和 `src/content/skillsEn`**（不会顺手提交你工作区里的半成品）。
 仓库路径默认 `$HOME/zhanglu`，可用 `ZHANGLU_REPO` 覆盖。
 
-### 5.4.2 sync 的五个坑（1–3 出过 07-27 事故，5 出过 07-28 事故，见 dev-log）
+### 5.4.2 sync 的六个坑（1–3 出过 07-27 事故，5 出过 07-28 事故，见 dev-log）
 
 1. **孤儿**：本机删掉一个 skill，`sync:skills` 默认**不会**删掉仓库里对应的 md —— 它只新增/更新。
    结果是站上永远留着一个已经不存在的 skill。脚本会列出孤儿，加 `--prune` 删除（zh + en 一起删）。
@@ -412,6 +412,10 @@ pnpm run sync:auto     # 确认后一条龙
    已经在树里，那一跑却照样把 zh=42 / en=41 的状态推上线（`ego-browser` 没有英文版）。
    现在脚本在 merge 前后比对自身 md5，变了就带 `ZHANGLU_REEXEC=1` 重新 `exec` 自己（只重入一次）。
    **改这个脚本后的第一次自动跑，行为以旧版本为准** —— 想立刻生效就手动跑一次，或者先在本机 `git pull`。
+6. **判断改动和提交都要覆盖中英两侧，且不能用 `git diff`**：旧版只 `git add` 中文目录，下架内部 skill 时
+   英文侧的删除留在工作区，英文页和 `/en/api` 还在公开站上；`git diff` 又看不到未跟踪的新文件，
+   「只有新增」被当成无变化。现在统一用 `git status --porcelain` 看两个目录（2026-12-26 修）。
+   中英对齐按 slug 比，不按数量比。
 
 **首页精选**: `featured: true` 上首页 "Skills" 精选区（当前只有 `zhanglu` 一个）。  
 **当前 47 个 skill 状态**（zh 47 / en 47，1:1 对齐）:
