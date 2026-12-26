@@ -1,0 +1,41 @@
+name: 自动检查
+
+# 每次推送都跑，包括直接推 main（同步脚本就是这么推的）和 PR 分支。
+# 它和 Cloudflare Pages 的部署并行，只报错、不拦部署。
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  check:
+    name: 构建 / 中英对齐 / 死链
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6 # 版本读 package.json 的 packageManager
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      - name: 中英对齐
+        run: pnpm run check:i18n
+
+      # 前一项不过也继续跑，一次看全所有问题
+      - name: 构建
+        id: build
+        if: ${{ !cancelled() }}
+        run: pnpm run build
+
+      - name: 站内死链
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: pnpm run check:links

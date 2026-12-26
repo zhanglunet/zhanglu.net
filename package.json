@@ -10,6 +10,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
+    "check:i18n": "node scripts/check-i18n.mjs",
+    "check:links": "node scripts/check-links.mjs",
     "sync:skills": "node scripts/sync-skills.mjs",
     "new:project": "node scripts/new-project.mjs",
     "sync:check": "node scripts/sync-skills.mjs --check",
