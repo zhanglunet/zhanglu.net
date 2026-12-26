@@ -141,7 +141,11 @@ zhanglu/
 │   ├── agent-cli/                 ← 接口设计文档 / 开发记录
 │   └── brand/                     ← logo 设计说明
 │
+├── .github/workflows/ci.yml       ← 每次推送的自动检查 (见 §7.1)
+│
 └── scripts/
+    ├── check-i18n.mjs             ← 中英对齐检查
+    ├── check-links.mjs            ← 站内死链检查 (扫 dist/)
     ├── sync-skills.mjs            ← ~/.claude/skills 同步 (含 symlink 支持)
     └── new-project.mjs            ← 脚手架: 生成项目 md 骨架
 ```
@@ -397,7 +401,7 @@ pnpm run sync:auto     # 确认后一条龙
    `/agents` 上的链接和 README 的安装配方双双 404）。现在只要**目录还在**就永不 prune，
    只报告为「⚠️ 不可读」。改这段逻辑时别把 `present` 这个 Set 合回 `seen`。
 3. **中英不对齐**：`sync` **只写中文侧**（`src/content/skills/`）。新同步进来的 skill 在
-   `src/content/skillsEn/` 里没有对应文件 → `/en/skills` 会少内容，而且**不会构建失败**（没有 1:1 的强制约束）。
+   `src/content/skillsEn/` 里没有对应文件 → `/en/skills` 会少内容，而且**不会构建失败**（自动检查会报错，但不拦部署，见 §7.1）。
    脚本打印「⚠️ 英文版缺失」清单；**`sync:auto` 现在遇到不对齐直接 exit 1 不推送**
    （07-26/27 两次只警告不拦，结果 zh 从 30 涨到 57、en 还是 30，静默少了 27 条上线）。
 4. **工作向 skill 会被无脑同步上公开站**：`~/.claude/skills` 里混着内部系统的 skill，
@@ -438,7 +442,7 @@ pnpm run sync:auto     # 确认后一条龙
 | 首页 hero 下方 bio | `src/data/about.json` 的 `bio` |
 | 浏览器标签里的 title | `tagline` 控制（`<title>张路 — {tagline}</title>`） |
 | 首屏标签云 | `src/data/about.json` 的 `tags` |
-| 头像 | 放 `public/avatar.png`，`avatar` 字段指过去 |
+| 头像 | 放 `public/avatar.png`，`avatar` 字段填 `/avatar.png`（中英两份；现在没有头像，留空，接口输出 null） |
 | GitHub / X / 邮箱 链接 | `src/data/social.json` |
 | 微信公众号名 | `social.json` 里 label "微信公众号" 那条的 `handle` |
 | 公众号二维码 | 放 `public/wechat-qr.jpg`（258×258 JPEG OK），`qrcode` 字段指过去 |
@@ -504,6 +508,19 @@ Cloudflare Pages "zhanglu-net" project
 | Root directory | (空) |
 | Env: `NODE_VERSION` | `22` |
 | Custom domain | `zhanglu.net`（DNS 同账号一键 activate） |
+
+### 7.1 自动检查（GitHub Actions）
+
+`.github/workflows/ci.yml`，每次推送（任何分支，含直接推 `main`）都跑三项，本地可单独跑：
+
+| 检查 | 本地命令 | 规则 |
+|---|---|---|
+| 中英对齐 | `pnpm run check:i18n` | 内容集合与页面按文件名比。站内长文只有中文时仅提醒，其余缺一边就报错 |
+| 构建 | `pnpm run build` | |
+| 站内死链 | `pnpm run check:links`（先 build） | 页面、图片、锚点，以及 JSON / RSS / sitemap / llms.txt 里本站的绝对地址。不查外链 |
+
+⚠️ 它和 CF Pages 部署**并行**，直接推 `main` 时只报错、**不拦上线**。构建失败由 CF 自己挡；
+中英不对齐和死链要靠先开 PR 看结果再合并。
 
 PR 自动 preview：`<sha>.zhanglu-net.pages.dev` 或 `<branch>.zhanglu-net.pages.dev`。
 
