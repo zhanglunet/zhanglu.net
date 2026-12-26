@@ -12,6 +12,7 @@
 #   - 构建不过就中止，绝不推坏的 commit 上线
 #   - 下架优先：同步出错或中英不对齐时整次会停，但下架的 skill 仍单独构建、单独上线
 #   - 用 --ff-only 拉取，遇到分叉就停下来让人处理，不会自动 merge 出乱子
+#   - 拉取后自动安装新依赖（--frozen-lockfile，不改 lockfile）
 #   - 只提交 src/content/skills/ 和 src/content/skillsEn/，不会把你工作区里其它半成品一起提交
 #
 # 手动跑：bash scripts/auto-sync-skills.sh
@@ -54,6 +55,15 @@ fi
 if [[ "${ZHANGLU_REEXEC:-0}" != "1" && "$(self_sum)" != "$BEFORE" ]]; then
   log "↻ 拉取更新了本脚本，用新版本重新执行"
   ZHANGLU_REEXEC=1 exec bash "$SELF" "$@"
+fi
+
+# 1.6) 上面的 merge 也可能带来新依赖，不装的话后面的构建会失败（0.4.0 新增 sharp 时就是这样）。
+# 每次都跑：依赖没变时几秒就结束，还能补上以前漏装的。--frozen-lockfile 保证不改 lockfile。
+# 装失败不在这里停：旧依赖也许仍能构建，别因此挡住下架；能不能上线由后面的构建决定。
+# confirmModulesPurge=false：pnpm 需要重建 node_modules 时会先提问，无人应答时它什么都不装却返回 0。
+if ! pnpm install --frozen-lockfile --config.confirmModulesPurge=false > /tmp/zhanglu-autosync-install.log 2>&1 < /dev/null; then
+  log "⚠️ 依赖安装失败，先用现有依赖继续（日志：/tmp/zhanglu-autosync-install.log）"
+  tail -20 /tmp/zhanglu-autosync-install.log
 fi
 
 # 2) 同步（--prune 会删掉本机已经不存在的 skill；不想删就去掉这个 flag）
