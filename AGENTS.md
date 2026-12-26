@@ -425,8 +425,8 @@ pnpm run sync:auto     # 确认后一条龙
    worktree 里单独构建、提交、推送，不用等英文版补齐。此时脚本仍 exit 1，提醒还有改动没上线。
 
 **首页精选**: `featured: true` 上首页 "Skills" 精选区（当前只有 `zhanglu` 一个）。  
-**当前 48 个 skill 状态**（zh 48 / en 48，1:1 对齐）:
-- 32 个自动同步（中文版 SKILL.md 直接拿过来），其中 25 个是 `lark-*` 飞书 OpenAPI 封装
+**当前 52 个 skill 状态**（zh 52 / en 52，1:1 对齐）:
+- 36 个自动同步（中文版 SKILL.md 直接拿过来），其中 27 个是 `lark-*` 飞书 OpenAPI 封装
 - 16 个手写（`handwritten: true`，`sync` 不覆盖）：
   - agent-browser, agents-sdk, cloudflare, cloudflare-email-service,
   - demo-day-dossier, durable-objects, frontend-design, musk-perspective,
@@ -825,13 +825,13 @@ const ratio = (a,b) => { const l1 = lum(a), l2 = lum(b);
 | articles | 17 | 站内长文 12 篇（agent-cli, c-suite-design, siliconforge, excel-ai-analyst, ai-interview, brain-radar, free-model-port-design, openworker-zh, hackathon-tuning, project-kb, live-product, drama-bot-demo → 均指向 `/posts/<slug>`）+ 其他 5 条（trend-workflow→trend.zhanglu.net, qiji-56-projects-one-night, qcc-agent-origin, free-model-port→oaf.asia, weekly-2026-w29→站内 /weekly/）|
 | presentations | 4 | mbabrand (slides), boss-handbook (slides), oaf (slides), openagent (site) |
 | weekly | 16 | 2026-w29 至 w51，中间有缺（脱敏公开周报，集合 `src/content/weekly` + `/weekly` 索引 + `[slug]` 页）|
-| skills | 48 | zhanglu（16 个 handwritten:true；32 个自动同步含 25 个 `lark-*`；`aic-*` 走 EXCLUDE 不上站，见 §5.4.2） |
+| skills | 52 | zhanglu（16 个 handwritten:true；36 个自动同步含 27 个 `lark-*`；`aic-*` 与 `ai-ontology-cli` 走 EXCLUDE 不上站，见 §5.4.2） |
 
 `src/data/about.json` 当前 hero / bio 是基于公开项目信息撰写的占位描述，可随时替换为本人定义版
 （英文版在 `about.en.json`）。
 
-**页面规模**：`pnpm build` 产出 213 页 —— 中文 106 + 英文 106 + 404。
-**机读层**：24 个端点类型（12 类 × 2 语言），`[slug]` 展开后共 178 个 JSON 文件（articles 没有 `[slug]` 详情端点，加文章不增 JSON） + 双语 `llms.txt` + 分语言 RSS。
+**页面规模**：`pnpm build` 产出 221 页 —— 中文 110 + 英文 110 + 404。
+**机读层**：24 个端点类型（12 类 × 2 语言），`[slug]` 展开后共 186 个 JSON 文件（articles 没有 `[slug]` 详情端点，加文章不增 JSON） + 双语 `llms.txt` + 分语言 RSS。
 > 这两个数字会随内容涨。**`/how-it-works` 与 `/agents` 上的对应数字是 build 时算出来的，
 > 不用手改**（07-27 skills 30→41、08-01 projects 8→16 等多次，页面上 96→118→154 全自动跟上）；只有本文这份快照要手动同步。
 **CLI**：`zhanglu-net` 已发布 npm（版本号在 `cli/package.json`，与站点版本独立）。

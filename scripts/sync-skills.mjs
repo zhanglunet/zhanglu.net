@@ -39,7 +39,7 @@ const PRUNE = ARGS.includes('--prune');
  *
  * 注意目录名和 name 可能不一样：目录是 `crm-saf`，frontmatter 里是 `aic-crm-saf` —— 所以两个都匹。
  */
-const EXCLUDE = ['aic-*'];
+const EXCLUDE = ['aic-*', 'ai-ontology-cli'];
 
 function isExcluded(...names) {
   return EXCLUDE.some((pat) => {
