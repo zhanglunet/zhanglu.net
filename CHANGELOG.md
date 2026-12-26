@@ -5,6 +5,11 @@
 > 版本号说明：本文件记的是**站点**版本（`package.json`）。CLI 是独立发布的 npm 包，
 > 版本号在 `cli/package.json`，与站点版本不同步。
 
+## [未发布]
+
+- 新增 4 个 Skill：`browser-skill`、`lark-sheets`、`lark-workflow-standup-report`、`runner-disk-cleanup`，中英双语。
+- 更新 8 个 Skill 的介绍：`ego-browser`、`lark-apps`、`lark-base`、`lark-contact`、`lark-doc`、`lark-drive`、`lark-im`、`lark-vc`。
+
 ## [0.4.0] - 2026-12-26
 
 内容翻了几倍，上线前多了一道自动检查，并修掉 skill 自动同步的几起事故。
