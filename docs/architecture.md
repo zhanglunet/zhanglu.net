@@ -41,7 +41,7 @@
 │  产物（dist/，全部是静态文件）                                     │
 │                                                                  │
 │  213 个页面      HTML：中文 106 + 英文 106 + 404                  │
-│  178 个 JSON     24 个端点类型（12 类 × 2 语言），[slug] 展开后    │
+│  212 个 JSON     28 个端点类型（14 类 × 2 语言），[slug] 展开后    │
 │  2 份 RSS        /rss.xml · /en/rss.xml                          │
 │  2 份 llms.txt   /llms.txt · /en/llms.txt（agent 自发现）         │
 │  1 份 sitemap    sitemap-index.xml（212 条，含 hreflang）         │
@@ -72,7 +72,7 @@
 | `weekly` | 16 | 列表 + 详情 | 列表 + 详情（含 `body_md`） | 脱敏公开周报 |
 
 每个集合都有 `*En` 平行版，**数量 1:1**。改内容要两边都动。
-另有 12 篇站内长文 `src/pages/posts/*.mdx`（最早两篇是 `.astro`；不是集合，是原生页面，`/posts` 列表从 `articles` 派生）——见 `AGENTS.md` §14.7 三种"文章"的职责区分。
+另有 12 篇站内长文 `src/pages/posts/*.mdx`（最早两篇是 `.astro`；不是集合，是原生页面，`/posts` 列表和 `/api/posts` 都从 `articles` 派生，正文由 `src/lib/posts.ts` 取自页面文件）——见 `AGENTS.md` §14.7 三种"文章"的职责区分。
 
 ## 3. 一个文件，七处消费
 
@@ -114,8 +114,8 @@
       ▼
 manifest（counts + 全部端点 + 语言交叉链接）   /api/index.json
       │
-      ├── 列表类   projects / articles / presentations / skills / weekly / about / social / search
-      └── 详情类   projects/{slug} · skills/{slug} · weekly/{slug}   ← 含 body_md 全文
+      ├── 列表类   projects / articles / posts / presentations / skills / weekly / about / social / search
+      └── 详情类   projects/{slug} · posts/{slug} · skills/{slug} · weekly/{slug}   ← 含 body_md 全文
 ```
 
 约定：
@@ -146,6 +146,7 @@ CLI（`zhanglu-net`，npm，零依赖）是这层的薄包装，不是另一套 
 |---|---|
 | `src/content/config.ts` | **数据契约**。Zod schema，zh 与 `*En` 共用同一份常量 |
 | `src/lib/api.ts` | **字段形状**。所有端点的 builder，zh/en 共用 |
+| `src/lib/posts.ts` | 取站内长文正文，给 `/api/posts` 和搜索语料用 |
 | `src/i18n/{ui,utils}.ts` | 双语字典 + helpers（`getLangFromUrl` / `localizePath` / `altPath`） |
 | `src/layouts/Base.astro` | 页面壳：SEO meta、分享图、hreflang、分语言 RSS、语言自适应脚本 |
 | `src/components/*.astro` | 卡片与导航，**都自检语言** |

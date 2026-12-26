@@ -47,6 +47,7 @@ const KINDS = {
   skills: { singular: 'skill', perSlug: true },
   projects: { singular: 'project', perSlug: true },
   articles: { singular: 'article', perSlug: false },
+  posts: { singular: 'post', perSlug: true },
   presentations: { singular: 'presentation', perSlug: false },
   weekly: { singular: 'weekly', perSlug: true },
 };
@@ -87,6 +88,7 @@ ${c.bold('EXAMPLES')}
   npx zhanglu-net list projects --status live --json
   npx zhanglu-net list presentations
   npx zhanglu-net get skill boss --md
+  npx zhanglu-net get post project-kb --md
   npx zhanglu-net search "品牌判断" --type skill
   npx zhanglu-net --lang en search "brand judgment"
   npx zhanglu-net --lang en about --json
@@ -122,7 +124,7 @@ const CMD_HELP = {
   get: `${c.bold('get <kind> <slug>')} — 读一条内容（含正文）
 
   kind:  ${Object.values(KINDS).map((k) => k.singular).join(' | ')}
-  ${c.dim(`skill / project / weekly 有独立端点（带 body_md）；article / presentation 从列表里取（无正文）`)}
+  ${c.dim(`skill / project / post / weekly 带正文；article 是写作索引，站内长文和周报可用 --md 取正文；presentation 无正文`)}
 
   相关 flags:
     --md                 只输出 body_md（适合喂给模型；优先于 --json）
@@ -132,6 +134,7 @@ const CMD_HELP = {
   例:
     npx zhanglu-net get skill boss --md
     npx zhanglu-net get project qcc-agent
+    npx zhanglu-net get post project-kb --md
     npx zhanglu-net --lang en get project boss --md`,
 
   search: `${c.bold('search <keyword>')} — 在全语料里做子串搜索
@@ -281,6 +284,12 @@ async function cmdList(ctx, kind, flags) {
   );
 }
 
+function printMd(item) {
+  // 长文的导语不在 body_md 里，补在最前面
+  const md = [item.lead, item.body_md].filter(Boolean).join('\n\n');
+  process.stdout.write(md.endsWith('\n') ? md : md + '\n');
+}
+
 async function cmdGet(ctx, kind, slug, flags) {
   const plural = SINGULAR_TO_PLURAL[kind];
   if (!plural) {
@@ -294,8 +303,9 @@ async function cmdGet(ctx, kind, slug, flags) {
     const item = list.items.find((x) => x.slug === slug);
     if (!item) die(`${kind} "${slug}" not found. try: npx zhanglu-net list ${plural}`);
     if (flags.md) {
-      // 这两类没有 body_md，明确说清楚而不是静默输出空行
-      die(`${kind} has no body_md (no per-slug endpoint). drop --md, or use --json`);
+      // 正文不在本站的（外链文章、展示）明确说清楚，而不是静默输出空行
+      if (!item.body_url) die(`${kind} "${slug}" has no body here, it links to ${item.url}. drop --md, or use --json`);
+      return printMd(await fetchJson(ctx.base, '', new URL(item.body_url).pathname));
     }
     if (flags.json) return out(item);
     process.stdout.write(c.bold(item.title) + '\n');
@@ -308,18 +318,14 @@ async function cmdGet(ctx, kind, slug, flags) {
 
   const item = await fetchJson(ctx.base, ctx.prefix, `/api/${plural}/${slug}.json`);
 
-  if (flags.md) {
-    process.stdout.write(item.body_md || '');
-    if (!String(item.body_md || '').endsWith('\n')) process.stdout.write('\n');
-    return;
-  }
+  if (flags.md) return printMd(item);
   if (flags.json) return out(item);
 
-  if (kind === 'weekly') {
-    process.stdout.write(c.bold(item.title) + ' ' + c.dim(`(${item.week})`) + '\n');
-    process.stdout.write(c.dim(item.date_range) + '\n');
+  if (kind === 'weekly' || kind === 'post') {
+    process.stdout.write(c.bold(item.title) + (item.week ? ' ' + c.dim(`(${item.week})`) : '') + '\n');
+    process.stdout.write(c.dim(item.date_range ?? item.date) + '\n');
     process.stdout.write(c.dim('─'.repeat(tableWidth())) + '\n');
-    process.stdout.write((item.summary || '').trim() + '\n\n');
+    process.stdout.write((item.lead || item.summary || '').trim() + '\n\n');
     if (item.body_md) process.stdout.write(item.body_md.trim() + '\n');
     process.stdout.write('\n' + c.cyan(item.permalink) + '\n');
   } else if (kind === 'skill') {

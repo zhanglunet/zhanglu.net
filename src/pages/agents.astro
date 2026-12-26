@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import Base from '../layouts/Base.astro';
 import { getCollection } from 'astro:content';
+import { sitePath } from '../lib/api';
 
 const [projects, articles, presentations, skills, weekly] = await Promise.all([
   getCollection('projects'),
@@ -19,11 +20,15 @@ const cliVersion: string = JSON.parse(
   readFileSync(new URL('../../cli/package.json', import.meta.url), 'utf-8')
 ).version;
 
+const postCount = articles.filter((a) => sitePath(a.data.url, 'zh')?.section === 'posts').length;
+
 const endpoints: Array<{ path: string; desc: string; sample?: string }> = [
   { path: '/api/index.json',           desc: 'Manifest — counts + 所有端点 URL', sample: '{ "counts": { "skills": ' + skills.length + ' }, "endpoints": { … }, "languages": { … } }' },
   { path: '/api/projects.json',        desc: '项目列表',                          sample: `{ "count": ${projects.length}, "items": [{ "slug", "title", "tech": [], "year", "loc", "persona", … }] }` },
   { path: '/api/projects/{slug}.json', desc: '单项目（含 body_md）',              sample: '{ …list 字段, "body_md": "## 是什么\\n…" }' },
-  { path: '/api/articles.json',        desc: '公众号 / 博客文章入口',             sample: `{ "count": ${articles.length}, "items": [{ "title", "source", "url", "date", "summary" }] }` },
+  { path: '/api/articles.json',        desc: '公众号 / 博客文章入口',             sample: `{ "count": ${articles.length}, "items": [{ "title", "source", "url", "date", "summary", "body_url" }] }` },
+  { path: '/api/posts.json',           desc: '站内长文列表', sample: `{ "count": ${postCount}, "items": [{ "slug", "title", "date", "summary", "body_url" }] }` },
+  { path: '/api/posts/{slug}.json',    desc: '单篇长文（含 body_md）', sample: '{ …list 字段, "lead": "…", "body_md": "## …" }' },
   { path: '/api/presentations.json',   desc: '网页版 PPT / 站点入口',             sample: `{ "count": ${presentations.length}, "items": [{ "slug", "title", "tagline", "url", "kind", "year" }] }` },
   { path: '/api/skills.json',          desc: 'Claude Skills 索引',                sample: `{ "count": ${skills.length}, "items": [{ "slug", "name", "description", "source", "featured" }] }` },
   { path: '/api/skills/{slug}.json',   desc: '单 skill（含 body_md；安装用 skill_md）',            sample: '{ …list 字段, "body_md": "本 skill 来源于…", "skill_md": "---\\nname: …" }' },
@@ -263,7 +268,7 @@ npm view zhanglu-net version          # → 应与本页一致</code></pre>
     <div class="text-sm">
       <div class="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 font-mono wrap-anywhere">
         <code class="text-[var(--color-accent)]">list &lt;kind&gt;</code>
-        <span class="text-[var(--color-muted)]">列出 skills / projects / articles / presentations / weekly</span>
+        <span class="text-[var(--color-muted)]">列出 skills / projects / articles / posts / presentations / weekly</span>
         <code class="text-[var(--color-accent)]">get &lt;kind&gt; &lt;slug&gt;</code>
         <span class="text-[var(--color-muted)]">读一条 skill / project / article / presentation / weekly</span>
         <code class="text-[var(--color-accent)]">search &lt;keyword&gt;</code>

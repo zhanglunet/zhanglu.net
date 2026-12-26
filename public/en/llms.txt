@@ -26,7 +26,9 @@ JSON API (build-time generated, free to fetch, CORS open). English payloads:
 - /en/api/index.json — manifest with all endpoints + counts (includes cross-language links)
 - /en/api/projects.json — projects list
 - /en/api/projects/{slug}.json — single project with body_md
-- /en/api/articles.json — writing index (entries link to the original source)
+- /en/api/articles.json — writing index (entries link to the original source; `body_url` is set when the full text is on this site)
+- /en/api/posts.json — long-form posts on this site
+- /en/api/posts/{slug}.json — single post in full: lead + body_md
 - /en/api/presentations.json — web decks and related site entries
 - /en/api/skills.json — Claude Skills index
 - /en/api/skills/{slug}.json — single skill with body_md + skill_md (the complete SKILL.md; install from this, body_md has no frontmatter)

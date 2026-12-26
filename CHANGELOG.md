@@ -7,6 +7,8 @@
 
 ## [未发布]
 
+- **接口能读长文全文**：新增 `/api/posts.json` 和 `/api/posts/{slug}.json`，中英两套。`/api/articles.json` 增加 `body_url`，搜索也覆盖长文正文。
+- CLI 0.3.0：`list posts`、`get post <slug> --md`；`get article <slug> --md` 能取到站内长文和周报的正文。
 - 新增 4 个 Skill：`browser-skill`、`lark-sheets`、`lark-workflow-standup-report`、`runner-disk-cleanup`，中英双语。
 - 更新 8 个 Skill 的介绍：`ego-browser`、`lark-apps`、`lark-base`、`lark-contact`、`lark-doc`、`lark-drive`、`lark-im`、`lark-vc`。
 - Skill 自动同步拉取新版本后会自动安装新依赖，网站加依赖时不再因此停下。

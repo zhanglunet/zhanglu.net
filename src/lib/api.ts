@@ -25,6 +25,13 @@ export function jsonResponse(body: unknown): Response {
 export const siteBase = (site: URL | undefined) =>
   site?.toString().replace(/\/$/, '') ?? 'https://zhanglu.net';
 
+/** 站内长文 / 周报的地址 → 栏目与 slug；外链或另一语言的地址返回 null。 */
+export function sitePath(url: string, lang: Lang) {
+  const m = url.match(/^https:\/\/zhanglu\.net(\/en)?\/(posts|weekly)\/([^/?#]+)\/?$/);
+  if (!m || (m[1] ?? '') !== langPrefix(lang)) return null;
+  return { section: m[2] as 'posts' | 'weekly', slug: m[3] };
+}
+
 // ── 结构化的最小 entry 形状（与 src/content/config.ts 的 schema 对齐）──
 
 type ProjectEntry = {
@@ -44,6 +51,14 @@ type ArticleEntry = {
     title: string; source: string; url: string; date: Date;
     summary: string; tags: string[]; featured: boolean;
   };
+};
+
+/** 站内长文：元数据来自 articles 集合，正文来自页面文件（见 src/lib/posts.ts）。 */
+export type PostEntry = {
+  slug: string;
+  lead: string | null;
+  body: string;
+  data: ArticleEntry['data'];
 };
 
 type PresentationEntry = {
@@ -129,17 +144,57 @@ export function buildArticleList(entries: ArticleEntry[], base: string, lang: La
   const items = entries
     .slice()
     .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
-    .map((a) => ({
-      slug: a.slug,
-      title: a.data.title,
-      source: a.data.source,
-      url: a.data.url,
-      date: a.data.date.toISOString().slice(0, 10),
-      summary: a.data.summary,
-      tags: a.data.tags,
-      featured: a.data.featured,
+    .map((a) => {
+      const path = sitePath(a.data.url, lang);
+      return {
+        slug: a.slug,
+        title: a.data.title,
+        source: a.data.source,
+        url: a.data.url,
+        date: a.data.date.toISOString().slice(0, 10),
+        summary: a.data.summary,
+        tags: a.data.tags,
+        featured: a.data.featured,
+        // 正文在本站才有；外链文章为 null
+        body_url: path ? `${base}${langPrefix(lang)}/api/${path.section}/${path.slug}.json` : null,
+      };
+    });
+  return { version: '1', lang, count: items.length, items };
+}
+
+// ─────────────────────────────── posts ────────────────────────────────
+
+function postCore(p: PostEntry, base: string, lang: Lang) {
+  return {
+    slug: p.slug,
+    title: p.data.title,
+    date: p.data.date.toISOString().slice(0, 10),
+    summary: p.data.summary,
+    tags: p.data.tags,
+    permalink: `${base}${langPrefix(lang)}/posts/${p.slug}`,
+  };
+}
+
+export function buildPostList(entries: PostEntry[], base: string, lang: Lang) {
+  const items = entries
+    .slice()
+    .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
+    .map((p) => ({
+      ...postCore(p, base, lang),
+      body_url: `${base}${langPrefix(lang)}/api/posts/${p.slug}.json`,
     }));
   return { version: '1', lang, count: items.length, items };
+}
+
+export function buildPostDetail(entry: PostEntry, base: string, lang: Lang) {
+  return {
+    version: '1',
+    lang,
+    ...postCore(entry, base, lang),
+    // 导语在页面上单独排版，不在正文里
+    lead: entry.lead,
+    body_md: entry.body,
+  };
 }
 
 // ──────────────────────────── presentations ───────────────────────────
@@ -294,6 +349,7 @@ export function buildSocial(links: SocialLink[], base: string, lang: Lang) {
 type SearchInput = {
   projects: ProjectEntry[];
   articles: ArticleEntry[];
+  posts: PostEntry[];
   presentations: PresentationEntry[];
   skills: SkillEntry[];
   weekly: WeeklyEntry[];
@@ -326,12 +382,13 @@ export function buildSearch(input: SearchInput, base: string, lang: Lang) {
     });
   }
 
+  const postText = new Map(input.posts.map((p) => [p.data.url, `${p.lead ?? ''}\n${p.body}`]));
   for (const a of input.articles) {
     items.push({
       type: 'article',
       slug: a.slug,
       title: a.data.title,
-      text: [a.data.title, a.data.summary, a.data.tags.join(' '), a.body].join('\n'),
+      text: [a.data.title, a.data.summary, a.data.tags.join(' '), postText.get(a.data.url) ?? a.body].join('\n'),
       url: a.data.url,
     });
   }
@@ -372,7 +429,7 @@ export function buildSearch(input: SearchInput, base: string, lang: Lang) {
 // ─────────────────────────────── manifest ─────────────────────────────
 
 type IndexInput = {
-  counts: { projects: number; articles: number; presentations: number; skills: number; weekly: number };
+  counts: { projects: number; articles: number; posts: number; presentations: number; skills: number; weekly: number };
   about: AboutData;
 };
 
@@ -391,6 +448,8 @@ export function buildIndex(input: IndexInput, base: string, lang: Lang) {
       projects: `${base}${p}/api/projects.json`,
       project: `${base}${p}/api/projects/{slug}.json`,
       articles: `${base}${p}/api/articles.json`,
+      posts: `${base}${p}/api/posts.json`,
+      post: `${base}${p}/api/posts/{slug}.json`,
       presentations: `${base}${p}/api/presentations.json`,
       skills: `${base}${p}/api/skills.json`,
       skill: `${base}${p}/api/skills/{slug}.json`,
