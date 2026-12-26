@@ -5,7 +5,7 @@ import Base from '../../../layouts/Base.astro';
 const weeklies = (await getCollection('weeklyEn'))
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 ---
-<Base title="Weekly" description="Public weekly notes on what I shipped (redacted)">
+<Base title="Weekly" description="Public weekly notes on what I shipped (redacted)" image="/og/weekly-en.png">
   <h1 class="font-serif text-3xl font-semibold mb-2">Weekly</h1>
   <p class="text-[var(--color-muted)] mb-8">
     A public log of what I shipped each week (redacted) — {weeklies.length} in total.

@@ -1,6 +1,6 @@
 {
   "name": "zhanglu-net",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "CLI for agents to read zhanglu.net — Claude Skills index, projects, articles, decks, search. Bilingual (zh/en).",
   "type": "module",
   "bin": {

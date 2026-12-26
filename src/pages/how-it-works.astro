@@ -11,11 +11,12 @@ const [projects, articles, presentations, skills, weekly] = await Promise.all([
 ]);
 
 // 全部数字 build 时算出来 —— 写死的数字必漂（AGENTS §14.5）
+const handwritten = skills.filter((s) => s.data.handwritten).length;
 const collections = [
   { name: 'projects', zh: '项目', n: projects.length, page: '列表 + 详情', api: '列表 + 详情', note: '带 loc / persona / cover' },
   { name: 'articles', zh: '文章', n: articles.length, page: '仅列表', api: '仅列表', note: '写作索引，链接指向原始出处' },
   { name: 'presentations', zh: '展示', n: presentations.length, page: '仅列表', api: '仅列表', note: '卡片直接跳外链' },
-  { name: 'skills', zh: 'Skills', n: skills.length, page: '列表 + 详情', api: '列表 + 详情', note: '16 个自动同步 + 14 个手写' },
+  { name: 'skills', zh: 'Skills', n: skills.length, page: '列表 + 详情', api: '列表 + 详情', note: `${skills.length - handwritten} 个自动同步 + ${handwritten} 个手写` },
   { name: 'weekly', zh: '周报', n: weekly.length, page: '列表 + 详情', api: '列表 + 详情', note: '脱敏公开版' },
 ];
 const contentTotal = collections.reduce((s, c) => s + c.n, 0);

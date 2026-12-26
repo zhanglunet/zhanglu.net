@@ -58,10 +58,10 @@ for (const name of collections) {
   );
 }
 
-// 页面与端点。404 是双语单页，只有根目录一份
+// 页面与端点。404 是双语单页，og/ 是中英共用的分享图，都只有根目录一份
 const pageExts = ['.astro', '.mdx', '.md', '.ts'];
 const all = listFiles(PAGES, pageExts);
-const zhPages = new Map([...all].filter(([key]) => !key.startsWith('en/') && key !== '404'));
+const zhPages = new Map([...all].filter(([key]) => !key.startsWith('en/') && !key.startsWith('og/') && key !== '404'));
 compare(
   zhPages,
   listFiles(join(PAGES, 'en'), pageExts),

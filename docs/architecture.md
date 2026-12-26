@@ -2,7 +2,7 @@
 
 > 维护者 / agent 向的架构总览。站上有一份给读者看的版本：[`/how-it-works`](https://zhanglu.net/how-it-works)。
 > 具体怎么改内容看 [`AGENTS.md`](../AGENTS.md)；本文讲**为什么是这个结构**。
-> 数字截至站点 v0.3.0（2026-07-25）。
+> 数字截至站点 v0.4.0（2026-12-26）。
 
 ## 一句话
 
@@ -40,11 +40,11 @@
 ┌────────────────────────▼─────────────────────────────────────────┐
 │  产物（dist/，全部是静态文件）                                     │
 │                                                                  │
-│  107 个页面      HTML：中文 53 + 英文 53 + 404                    │
-│  96 个 JSON      24 个端点类型（12 类 × 2 语言），[slug] 展开后    │
+│  213 个页面      HTML：中文 106 + 英文 106 + 404                  │
+│  178 个 JSON     24 个端点类型（12 类 × 2 语言），[slug] 展开后    │
 │  2 份 RSS        /rss.xml · /en/rss.xml                          │
 │  2 份 llms.txt   /llms.txt · /en/llms.txt（agent 自发现）         │
-│  1 份 sitemap    sitemap-index.xml（106 条，含 hreflang）         │
+│  1 份 sitemap    sitemap-index.xml（212 条，含 hreflang）         │
 │  robots.txt      allow all + Content-Signal                     │
 │  _headers        CF Pages 响应头（钉住 CORS）                     │
 │                                                                  │
@@ -65,14 +65,14 @@
 
 | 集合 | 数量 | 页面 | 端点 | 说明 |
 |---|---:|---|---|---|
-| `projects` | 8 | 列表 + 详情 | 列表 + 详情（含 `body_md`） | 有 `loc` / `persona` / `cover` |
-| `articles` | 5 | 仅列表 | 仅列表 | **写作索引** —— 链接指向原始出处，无站内详情页 |
+| `projects` | 16 | 列表 + 详情 | 列表 + 详情（含 `body_md`） | 有 `loc` / `persona` / `cover` |
+| `articles` | 17 | 仅列表 | 仅列表 | **写作索引** —— 链接指向原始出处，无站内详情页 |
 | `presentations` | 4 | 仅列表 | 仅列表 | 卡片直接跳外链 |
-| `skills` | 30 | 列表 + 详情 | 列表 + 详情（含 `body_md`） | 16 个 `sync:skills` 生成 + 14 个手写 |
-| `weekly` | 1 | 列表 + 详情 | 列表 + 详情（含 `body_md`） | 脱敏公开周报 |
+| `skills` | 48 | 列表 + 详情 | 列表 + 详情（含 `body_md`） | 32 个 `sync:skills` 生成 + 16 个手写 |
+| `weekly` | 16 | 列表 + 详情 | 列表 + 详情（含 `body_md`） | 脱敏公开周报 |
 
 每个集合都有 `*En` 平行版，**数量 1:1**。改内容要两边都动。
-另有站内长文 `src/pages/posts/*.astro`（不是集合，是原生页面）——见 `AGENTS.md` §14.7 三种"文章"的职责区分。
+另有 12 篇站内长文 `src/pages/posts/*.mdx`（最早两篇是 `.astro`；不是集合，是原生页面，`/posts` 列表从 `articles` 派生）——见 `AGENTS.md` §14.7 三种"文章"的职责区分。
 
 ## 3. 一个文件，七处消费
 
@@ -123,8 +123,8 @@ manifest（counts + 全部端点 + 语言交叉链接）   /api/index.json
 - 每个响应带 `lang` 字段（`"zh"` / `"en"`），agent 可自查拿到的是哪种语言。
 - **不存在的路径返回真 404**（靠 `src/pages/404.astro`）。此前返回 200 + 首页 HTML，agent 无法用状态码判断。
 - CORS 由 `public/_headers` **显式声明** —— 静态构建下端点代码里写的响应头不落盘，实际由托管层决定，不该依赖未声明的默认值。
-- 字段形状**只在 `src/lib/api.ts` 定义一次**（389 行），zh / en 端点都只负责「取哪个集合 + 传哪种语言」。
-- 搜索是客户端的：`/api/search.json` 一次拉完全部语料（49 条），substring 匹配。语料涨到 200+ 再考虑 MiniSearch。
+- 字段形状**只在 `src/lib/api.ts` 定义一次**，zh / en 端点都只负责「取哪个集合 + 传哪种语言」。
+- 搜索是客户端的：`/api/search.json` 一次拉完全部语料（每语 102 条），substring 匹配。语料涨到 200+ 再考虑 MiniSearch。
 
 CLI（`zhanglu-net`，npm，零依赖）是这层的薄包装，不是另一套 API。
 
@@ -147,7 +147,7 @@ CLI（`zhanglu-net`，npm，零依赖）是这层的薄包装，不是另一套 
 | `src/content/config.ts` | **数据契约**。Zod schema，zh 与 `*En` 共用同一份常量 |
 | `src/lib/api.ts` | **字段形状**。所有端点的 builder，zh/en 共用 |
 | `src/i18n/{ui,utils}.ts` | 双语字典 + helpers（`getLangFromUrl` / `localizePath` / `altPath`） |
-| `src/layouts/Base.astro` | 页面壳：SEO meta、hreflang、分语言 RSS、语言自适应脚本 |
+| `src/layouts/Base.astro` | 页面壳：SEO meta、分享图、hreflang、分语言 RSS、语言自适应脚本 |
 | `src/components/*.astro` | 卡片与导航，**都自检语言** |
 | `src/pages/**` | 文件系统路由；`src/pages/en/**` 是英文镜像（相对 import 深一层） |
 | `src/pages/api/**` · `en/api/**` | 端点薄包装（只选集合 + 语言） |
@@ -168,7 +168,7 @@ CLI 零运行时依赖：只用 Node 内置 `fetch` / `parseArgs` / `createRequi
       │
       ├── pnpm dev      本地热更新看效果
       │
-      ├── pnpm build    必过（schema 校验 + 产物生成）      ← AGENTS.md §15 的硬性要求
+      ├── pnpm build    必过（中英对齐 + schema + 死链）    ← AGENTS.md §15 的硬性要求
       │
       ├── docs/dev-log/ 留一条过程记录
       │

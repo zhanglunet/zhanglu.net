@@ -26,7 +26,7 @@ const endpoints: Array<{ path: string; desc: string; sample?: string }> = [
   { path: '/en/api/articles.json',        desc: 'Writing index entries',                 sample: `{ "count": ${articles.length}, "items": [{ "title", "source", "url", "date", "summary" }] }` },
   { path: '/en/api/presentations.json',   desc: 'Web decks / site entries',              sample: `{ "count": ${presentations.length}, "items": [{ "slug", "title", "tagline", "url", "kind", "year" }] }` },
   { path: '/en/api/skills.json',          desc: 'Claude Skills index',                   sample: `{ "count": ${skills.length}, "items": [{ "slug", "name", "description", "source", "featured" }] }` },
-  { path: '/en/api/skills/{slug}.json',   desc: 'Single skill (with body_md)',           sample: '{ …list fields, "body_md": "This skill comes from…" }' },
+  { path: '/en/api/skills/{slug}.json',   desc: 'Single skill (with body_md; install from skill_md)',           sample: '{ …list fields, "body_md": "This skill comes from…", "skill_md": "---\\nname: …" }' },
   { path: '/en/api/weekly.json',          desc: 'Public weekly notes (redacted)',        sample: `{ "count": ${weekly.length}, "items": [{ "slug", "title", "week", "date_range", "summary" }] }` },
   { path: '/en/api/weekly/{slug}.json',   desc: 'Single weekly note (with body_md)',     sample: '{ …list fields, "body_md": "## Three products…" }' },
   { path: '/en/api/about.json',           desc: 'Author bio + tags',                     sample: '{ "name": "Zhang Lu", "tagline", "bio", "tags": [], "permalink" }' },

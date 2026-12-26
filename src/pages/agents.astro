@@ -26,7 +26,7 @@ const endpoints: Array<{ path: string; desc: string; sample?: string }> = [
   { path: '/api/articles.json',        desc: '公众号 / 博客文章入口',             sample: `{ "count": ${articles.length}, "items": [{ "title", "source", "url", "date", "summary" }] }` },
   { path: '/api/presentations.json',   desc: '网页版 PPT / 站点入口',             sample: `{ "count": ${presentations.length}, "items": [{ "slug", "title", "tagline", "url", "kind", "year" }] }` },
   { path: '/api/skills.json',          desc: 'Claude Skills 索引',                sample: `{ "count": ${skills.length}, "items": [{ "slug", "name", "description", "source", "featured" }] }` },
-  { path: '/api/skills/{slug}.json',   desc: '单 skill（含 body_md）',            sample: '{ …list 字段, "body_md": "本 skill 来源于…" }' },
+  { path: '/api/skills/{slug}.json',   desc: '单 skill（含 body_md；安装用 skill_md）',            sample: '{ …list 字段, "body_md": "本 skill 来源于…", "skill_md": "---\\nname: …" }' },
   { path: '/api/weekly.json',          desc: '公开周报（脱敏版）',                 sample: `{ "count": ${weekly.length}, "items": [{ "slug", "title", "week", "date_range", "summary" }] }` },
   { path: '/api/weekly/{slug}.json',   desc: '单篇周报（含 body_md）',            sample: '{ …list 字段, "body_md": "## 三个产品…" }' },
   { path: '/api/about.json',           desc: '作者简介 + tags',                   sample: '{ "name": "张路", "tagline", "bio", "tags": [], "permalink" }' },

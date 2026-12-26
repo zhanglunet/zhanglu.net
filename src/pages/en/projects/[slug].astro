@@ -12,7 +12,7 @@ const { entry } = Astro.props;
 const { Content } = await entry.render();
 const { title, tagline, url, repo, tech, year, status, loc, persona, cover } = entry.data;
 ---
-<Base title={title} description={tagline}>
+<Base title={title} description={tagline} image={cover && `/og/projects/${entry.slug}.jpg`}>
   <article>
     <a href="/en/projects" class="text-sm text-[var(--color-muted)] hover:text-[var(--color-ink)]">← Projects</a>
     <h1 class="font-serif text-3xl sm:text-4xl font-semibold mt-4 mb-2">{title}</h1>

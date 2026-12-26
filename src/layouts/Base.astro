@@ -22,7 +22,8 @@ const about = lang === 'en' ? aboutEn : aboutZh;
 const fullTitle = title ? `${title} · ${about.name}` : `${about.name} — ${about.tagline}`;
 const desc = description ?? about.bio;
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const ogImage = image ? new URL(image, Astro.site) : undefined;
+/** 没指定分享图的页面用首页那张，否则 summary_large_image 会没有图。 */
+const ogImage = new URL(image ?? (lang === 'en' ? '/og/home-en.png' : '/og/home.png'), Astro.site);
 const zhAlt = await getAlternate(Astro.url.pathname, 'zh');
 const enAlt = await getAlternate(Astro.url.pathname, 'en');
 const zhHref = new URL(zhAlt.href, Astro.site);
@@ -54,9 +55,9 @@ const htmlLang = lang === 'en' ? 'en' : 'zh-CN';
     <meta property="og:url" content={canonical} />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content={lang === 'en' ? 'en_US' : 'zh_CN'} />
-    {ogImage && <meta property="og:image" content={ogImage} />}
+    <meta property="og:image" content={ogImage} />
     <meta name="twitter:card" content="summary_large_image" />
-    {ogImage && <meta name="twitter:image" content={ogImage} />}
+    <meta name="twitter:image" content={ogImage} />
     {!noLangRedirect && hasBothLangs && (
     <script is:inline>
       // First visit: adapt to the browser language. After a manual switch, remember the choice and stop auto-redirecting.

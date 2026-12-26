@@ -12,7 +12,7 @@ const { entry } = Astro.props;
 const { Content } = await entry.render();
 const { title, week, dateRange, summary } = entry.data;
 ---
-<Base title={`${title} · ${week}`} description={summary} image="/og/c-suite.png">
+<Base title={`${title} · ${week}`} description={summary} image="/og/weekly.png">
   <article class="max-w-2xl mx-auto">
     <div class="mb-6 flex items-center gap-3 text-xs font-mono text-[var(--color-muted)] tracking-wider">
       <a href="/weekly" class="hover:text-[var(--color-accent)]">WEEKLY</a>
