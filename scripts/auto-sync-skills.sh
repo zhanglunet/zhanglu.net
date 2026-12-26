@@ -8,10 +8,10 @@
 # 配合 launchd 就能定时自动跑（安装方法见 AGENTS.md §5.4）。
 #
 # 安全设计：
-#   - 只有 src/content/skills/ 真的有改动才提交，否则安静退出（不会产生空提交）
+#   - 只有 skills/ 或 skillsEn/ 真的有改动才提交（含新增、删除），否则安静退出（不会产生空提交）
 #   - 构建不过就中止，绝不推坏的 commit 上线
 #   - 用 --ff-only 拉取，遇到分叉就停下来让人处理，不会自动 merge 出乱子
-#   - 只 add src/content/skills/，不会把你工作区里其它半成品一起提交
+#   - 只提交 src/content/skills/ 和 src/content/skillsEn/，不会把你工作区里其它半成品一起提交
 #
 # 手动跑：bash scripts/auto-sync-skills.sh
 # 只看会发生什么：bash scripts/auto-sync-skills.sh --dry-run
@@ -59,30 +59,38 @@ fi
 pnpm run sync:skills -- --prune
 
 # 3) 有改动才继续
-if git diff --quiet -- src/content/skills; then
+# 必须中英两侧一起看、一起提交：sync 下架 skill 时会同时删 zh 和 en，只提交 zh 的话
+# 英文页和 /en/api 会继续留在公开站上。
+# 也不能用 git diff 判断：它看不到未跟踪的新文件，「只有新增」会被当成无变化。
+SKILL_DIRS=(src/content/skills src/content/skillsEn)
+CHANGES=$(git status --porcelain --untracked-files=all -- "${SKILL_DIRS[@]}")
+if [[ -z "$CHANGES" ]]; then
   log "✓ 无变化，退出"
   exit 0
 fi
 
-CHANGED=$(git diff --name-only -- src/content/skills | wc -l | tr -d ' ')
+CHANGED=$(printf '%s\n' "$CHANGES" | wc -l | tr -d ' ')
 log "检测到 ${CHANGED} 个 skill 文件变化"
 
 # 中英对齐：sync 只写中文侧，新 skill 的英文版要人工补。
 # 这里**硬停**而不是只警告 —— 2026-07-26/27 两次自动同步只 log 了一行警告就照样推上线，
 # 结果 zh 从 30 涨到 57、en 还是 30，/en/skills 静默少了 27 条，构建也不会失败。
 # 宁可让定时任务停下来等人补翻译，也别再推一次半边的内容上线。
-ZH=$(ls src/content/skills/*.md 2>/dev/null | wc -l | tr -d ' ')
-EN=$(ls src/content/skillsEn/*.md 2>/dev/null | wc -l | tr -d ' ')
-if [[ "$ZH" != "$EN" ]]; then
-  log "❌ 中英不对齐：zh=${ZH} en=${EN} —— 本次不推送。"
-  log "   缺哪些：pnpm run sync:check（看「英文版缺失」清单）"
-  log "   补完 src/content/skillsEn/<slug>.md 再跑一次即可。中文侧的改动已留在工作区。"
+# 按文件名比而不是比数量：zh 缺 A、en 多 B 时数量相等，但其实没对齐。
+slugs() { find "$1" -maxdepth 1 -name '*.md' -exec basename {} .md \; | LC_ALL=C sort; }
+ZH_ONLY=$(LC_ALL=C comm -23 <(slugs src/content/skills) <(slugs src/content/skillsEn) | xargs)
+EN_ONLY=$(LC_ALL=C comm -13 <(slugs src/content/skills) <(slugs src/content/skillsEn) | xargs)
+if [[ -n "$ZH_ONLY$EN_ONLY" ]]; then
+  log "❌ 中英不对齐 —— 本次不推送。"
+  [[ -z "$ZH_ONLY" ]] || log "   缺英文版：$ZH_ONLY（补 src/content/skillsEn/<slug>.md）"
+  [[ -z "$EN_ONLY" ]] || log "   英文版多出：$EN_ONLY（中文侧已无，确认后删掉）"
+  log "   处理完再跑一次即可。已同步的改动留在工作区。"
   exit 1
 fi
 
 if [[ "$DRY_RUN" == "1" ]]; then
   log "[dry-run] 到此为止，不构建不提交"
-  git diff --stat -- src/content/skills
+  printf '%s\n' "$CHANGES"
   exit 0
 fi
 
@@ -95,13 +103,13 @@ if ! pnpm run build > /tmp/zhanglu-autosync-build.log 2>&1; then
 fi
 log "✓ 构建通过"
 
-# 5) 提交并推送（只提交 skills 目录）
-git add src/content/skills
+# 5) 提交并推送（只提交中英两个 skills 目录；commit 也带路径，免得捎上别处已暂存的改动）
+git add -A -- "${SKILL_DIRS[@]}"
 git commit -q -m "$(cat <<EOF
 chore: 同步本机 Claude Skills（${CHANGED} 个文件）
 
 由 scripts/auto-sync-skills.sh 自动执行。
 EOF
-)"
+)" -- "${SKILL_DIRS[@]}"
 git push --quiet origin main
 log "✅ 已推送，CF Pages 1–2 分钟后上线"

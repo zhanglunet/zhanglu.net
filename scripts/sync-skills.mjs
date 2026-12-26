@@ -199,7 +199,8 @@ async function main() {
 
     if (existing) {
       // Compare ignoring synced_at
-      const oldKeep = { ...existing.data };
+      // `description: |` 解析出来带尾随换行，不 trim 就永远不相等，每次都会白改 synced_at
+      const oldKeep = { ...existing.data, description: String(existing.data.description ?? '').trim() };
       delete oldKeep.synced_at;
       const newKeep = { ...newFm };
       delete newKeep.synced_at;
@@ -222,7 +223,8 @@ async function main() {
   // featured / handwritten 的孤儿是人工策展过的，只报告不删 —— 自动删人工内容是错的。
   const orphans = { plain: [], curated: [] };
   const excludedInRepo = [];
-  for (const f of await fs.readdir(SKILLS_DST)) {
+  const zhFiles = await fs.readdir(SKILLS_DST);
+  for (const f of zhFiles) {
     if (!f.endsWith('.md')) continue;
     const slug = f.slice(0, -3);
     const existing = await readExistingTarget(path.join(SKILLS_DST, f));
@@ -234,6 +236,14 @@ async function main() {
     if (present.has(slug) || seen.has(slug)) continue;
     const curated = existing?.data?.handwritten === true || existing?.data?.featured === true;
     (curated ? orphans.curated : orphans.plain).push(slug);
+  }
+
+  // 只剩英文版的排除项也要清（中文侧早先已删、英文侧没跟上）：它同样还在公开站上。
+  for (const f of await fs.readdir(SKILLS_DST_EN).catch(() => [])) {
+    if (!f.endsWith('.md') || zhFiles.includes(f)) continue;
+    const slug = f.slice(0, -3);
+    const existing = await readExistingTarget(path.join(SKILLS_DST_EN, f));
+    if (excluded.has(slug) || isExcluded(slug, existing?.data?.name)) excludedInRepo.push(slug);
   }
 
   // 删除时 zh / en 一起删，否则会留下「en 有 zh 无」的残影（2026-07-27 踩过）。
