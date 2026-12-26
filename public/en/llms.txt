@@ -3,7 +3,7 @@
 > Zhang Lu's personal site. Turning complex judgment into a traceable pipeline, with Harness + Loop.
 > Building AI products that do exactly that: mbabrand (a jury of agents scoring brands),
 > bossagent (a decision agent for leaders), oaf.world (an AI investment-research workbench).
-> Plus 30-some Claude Skills kept on my own machine.
+> Plus dozens of Claude Skills kept on my own machine.
 
 ## Languages
 
@@ -16,6 +16,7 @@ This site is bilingual: Chinese at the root, English under /en/ — for both pag
 
 - /en/agents — integration guide (endpoint table + CLI usage + curl examples + Claude Code)
 - /en/npm — dedicated npm / CLI guide (npx, global install, local source runs, commands, flags)
+- /en/how-it-works — how the site works (from content files to pages and API)
 - /en/posts/agent-cli — the design essay (why it was built this way)
 
 ## For AI agents
@@ -28,7 +29,7 @@ JSON API (build-time generated, free to fetch, CORS open). English payloads:
 - /en/api/articles.json — writing index (entries link to the original source)
 - /en/api/presentations.json — web decks and related site entries
 - /en/api/skills.json — Claude Skills index
-- /en/api/skills/{slug}.json — single skill with body_md
+- /en/api/skills/{slug}.json — single skill with body_md + skill_md (the complete SKILL.md; install from this, body_md has no frontmatter)
 - /en/api/weekly.json — public weekly notes (redacted) list
 - /en/api/weekly/{slug}.json — single weekly note with body_md
 - /en/api/about.json — bio + tags

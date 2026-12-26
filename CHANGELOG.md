@@ -3,41 +3,46 @@
 本文件记录 [zhanglu.net](https://zhanglu.net) 站点的版本更新，采用 [Keep a Changelog](https://keepachangelog.com/zh-CN/) 风格，遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
 > 版本号说明：本文件记的是**站点**版本（`package.json`）。CLI 是独立发布的 npm 包，
-> 版本号在 `cli/package.json`，与站点版本不同步（当前 `zhanglu-net@0.2.0`）。
+> 版本号在 `cli/package.json`，与站点版本不同步。
 
-## [未发布]
+## [0.4.0] - 2026-12-26
 
-修 skills 自动同步造成的三起事故（详见 `docs/dev-log/2026-07-27-skills-sync-incident.md`）。
+内容翻了几倍，上线前多了一道自动检查，并修掉 skill 自动同步的几起事故。
 
-### 修复
-
-- **`sync:skills --prune` 会误删还存在的 skill**。断链 symlink / 读不到 `SKILL.md` /
-  frontmatter 解析失败 / 缺 `description` 这四种情况以前都被当成「本机已删除」删掉，
-  07-27 一次丢了 15 个（含 `featured: true` 的 `zhanglu`，导致 `/skills/zhanglu` 与
-  `/api/skills/zhanglu.json` 线上 404，而 `/agents` 和 README 还链着它）。
-  现在只要源目录还在就永不删，只报告为「⚠️ 不可读」；`featured` / `handwritten` 的孤儿也永不自动删。
-- **`sync:auto` 遇到中英不对齐会照样推上线**。07-26/27 两次同步把 zh 从 30 推到 57、en 还是 30，
-  `/en/skills` 静默少 27 条且构建不报错。现在直接 `exit 1` 不推送。
-- **恢复 `zhanglu` skill**（改 `handwritten: true` 以免再被自动删），内容更新到当前端点集，
-  并删掉「CDN cache 友好」这句与线上响应头不符的说法。
-- **21 处文档和页面引用了已删除的 `mba` skill**（`/agents`、`/posts/agent-cli`、`llms.txt`、
-  README、CLI 帮助里的 curl 与 `get skill` 示例），统一换成 `boss`。
-- **README 的「装 skill」配方产出的是非法 skill**：`jq -r .body_md` 没有 frontmatter，
-  Claude Code 认不了。
+规模（v0.3.0 → v0.4.0）：页面 107 → **213**，项目 8 → **16**，文章索引 5 → **17**，站内长文 2 → **12**，
+周报 1 → **16**，Skill 30 → **48**，JSON 文件 96 → **178**。
 
 ### 新增
 
-- `/api/skills/{slug}.json` 与 `/en/api/skills/{slug}.json` 增加 **`skill_md`** 字段 ——
-  拼好 frontmatter 的完整 `SKILL.md`，一行 `jq -r .skill_md` 即可落盘安装。
-- `sync-skills.mjs` 增加 **`EXCLUDE`** 名单（glob，同时匹目录 slug 和 frontmatter `name`）。
-  07-27 那次把 17 个 `aic-*` 内部服务 skill（企业 CRM / 差旅 / 考勤后端）推上了公开站，
-  现已下线并由此拦住。25 个 `lark-*` 保留。
-- `src/content/skillsEn/lark-*.md` —— 25 个英文平行版，`/skills` 与 `/en/skills` 恢复 1:1（各 41 个）。
+- **8 个项目**：SiliconForge、大表哥、AI 成果访谈、BRAIN 雷达、模力自由港、OpenWorker 中文站、
+  飞书迁移助手 Feishu Move、智坊 Enterprise Agent Studio。
+- **10 篇站内长文**，中英双语。长文改用 MDX 写，`/posts` 列表自动从文章索引生成。
+- **15 篇公开周报**，从 2026-W30 到 W51（中间有几周没发）。
+- **趋势雷达**（<https://trend.zhanglu.net>）进导航，配套方法论文章和 `trend-workflow` skill。
+- **`/how-it-works`** 站点架构说明，**`/npm`** CLI 说明页，均为双语。
+- **每个页面都有分享图**：项目页和对应长文用项目截图，周报有专属图，其余页面用首页图，英文页用英文图。
+  此前大多数页面分享出去没有图，周报显示的是 C-suite 的图。
+- **`/api/skills/{slug}.json` 增加 `skill_md`**：完整的 `SKILL.md`，可以直接保存安装。中英两套都有。
+- **自动检查**：每次推送都查构建、中英对齐和站内死链；任何一项不过就不上线，线上保持上一版。
+- `sync-skills.mjs` 增加 `EXCLUDE` 名单，内部 skill 不会同步到公开站。
 
-### 变更
+### 修复
 
-- 页面数 109 → **131**；JSON 端点文件 96 → **118**（端点类型仍 24）。
-  `/how-it-works` 与 `/agents` 上的数字是 build 时算的，自动跟上，无需手改。
+- **英文访客打开只有中文版的长文会跳到 404**。现在留在中文页，4 篇缺英文版的长文也已补齐。
+- **代码块几乎看不见**：18 个页面的深灰字压在近黑底上，换了高对比度配色。
+- **skill 自动同步**：
+  - 会误删读取失败但仍存在的 skill。现在只要源目录还在就不删。
+  - 下架时英文侧的删除不提交，只有新增时被当成无变化。
+  - 缺英文版也照样上线。现在会停下，但下架的 skill 仍会先单独上线。
+  - 误同步到公开站的内部 skill 已下线。
+- 知识库长文中文图里 28.6% 的出处标错，改为 Lulla 等人。
+- 个人简介接口的头像指向不存在的图片，改为 `null`。
+- 「30 多个 Skill」「16 个自动同步 + 14 个手写」等过时数字：前者不再写死，后者改为构建时计算。
+- 文档和页面里指向已删除 `mba` skill 的示例换成 `boss`；`llms.txt` 和 `/agents` 写明安装 skill 要用 `skill_md`。
+
+### CLI
+
+- `zhanglu-net@0.2.1`：帮助里的示例不再指向已删除的 skill；README 补上周报命令。单独发布到 npm。
 
 ## [0.3.0] - 2026-07-25
 

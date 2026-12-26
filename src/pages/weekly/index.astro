@@ -5,7 +5,7 @@ import Base from '../../layouts/Base.astro';
 const weeklies = (await getCollection('weekly'))
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 ---
-<Base title="周报" description="每周做了什么的公开周报（脱敏版）">
+<Base title="周报" description="每周做了什么的公开周报（脱敏版）" image="/og/weekly.png">
   <h1 class="font-serif text-3xl font-semibold mb-2">周报</h1>
   <p class="text-[var(--color-muted)] mb-8">
     每周做了什么的公开记录（脱敏版），共 {weeklies.length} 篇。

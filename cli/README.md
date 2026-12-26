@@ -8,6 +8,7 @@ npx zhanglu-net --help
 npx zhanglu-net list skills
 npx zhanglu-net list projects --featured
 npx zhanglu-net list presentations
+npx zhanglu-net list weekly
 npx zhanglu-net get skill boss --md
 npx zhanglu-net search "品牌判断" --type skill
 npx zhanglu-net --lang en search "brand judgment"
@@ -15,7 +16,7 @@ npx zhanglu-net --lang en search "brand judgment"
 
 ## 为什么
 
-我把本机 30 多个 Claude Skill、几个公开项目、公众号文章入口都汇到 `zhanglu.net`。
+我把本机几十个 Claude Skill、几个公开项目、公众号文章入口都汇到 `zhanglu.net`。
 这个 CLI 给 **任何 AI agent**（Claude Code / Codex / Hermes / OpenClaw / 自己写的）一个统一入口：
 
 - 无 SDK，无注册，无 token
@@ -49,8 +50,8 @@ node zhanglu.net/cli/bin/zhanglu-net.mjs list skills
 
 | 命令 | 用途 |
 |---|---|
-| `list <kind>` | 列表：`skills` / `projects` / `articles` / `presentations` |
-| `get <kind> <slug>` | 取一条：`skill` / `project` / `article` / `presentation` |
+| `list <kind>` | 列表：`skills` / `projects` / `articles` / `presentations` / `weekly` |
+| `get <kind> <slug>` | 取一条：`skill` / `project` / `article` / `presentation` / `weekly` |
 | `search <kw>` | 在全语料里搜关键词 |
 | `about` / `social` | 作者简介 / 公开社交 |
 | `endpoints`（别名 `manifest`） | 打印 `/api/index.json` manifest |
@@ -59,7 +60,7 @@ node zhanglu.net/cli/bin/zhanglu-net.mjs list skills
 
 通用 flags：`--lang <zh|en>` `--json` `--featured` `--source` `--status` `--type` `--since` `--limit` `--md` `--base`
 
-`skill` / `project` 有独立端点（带 `body_md`）；`article` / `presentation` 从列表里取，没有正文。
+`skill` / `project` / `weekly` 有独立端点（带 `body_md`）；`article` / `presentation` 从列表里取，没有正文。
 
 ## 双语
 

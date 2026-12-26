@@ -2,7 +2,7 @@
 
 > 张路的个人站。用 Harness + Loop 把复杂判断变成可追溯的流水线。
 > 在做 mbabrand（评委合议给品牌打分）、bossagent（领导者决策智能体）、oaf.world（AI 投研工作台）等把复杂判断变成可追溯流水线的 AI 产品。
-> 本机攒了 30 多个 Claude Skill。
+> 本机攒了几十个 Claude Skill。
 
 ## Languages
 
@@ -18,6 +18,8 @@ This site is bilingual: Chinese at the root, English under /en/ — for both pag
 - /en/agents — the same guide in English
 - /npm — npm / CLI 专门说明页（npx、全局安装、本地运行、命令、flags）
 - /en/npm — the same npm / CLI guide in English
+- /how-it-works — 站点架构说明（内容怎么变成页面和 API）
+- /en/how-it-works — the same in English
 - /posts/agent-cli — 设计文章（为什么这么做，1.5 小时上线的全过程）
 - /en/posts/agent-cli — English version
 
@@ -33,7 +35,7 @@ For English payloads, prefix any path below with /en.
 - /api/articles.json — 公众号 / blog 文章入口列表
 - /api/presentations.json — 网页版 PPT 与相关站点入口
 - /api/skills.json — Claude Skills 索引
-- /api/skills/{slug}.json — single skill with body_md
+- /api/skills/{slug}.json — single skill with body_md + skill_md（完整 SKILL.md，装 skill 用它；body_md 缺 frontmatter）
 - /api/weekly.json — 公开周报（脱敏版）列表
 - /api/weekly/{slug}.json — 单篇周报 with body_md
 - /api/about.json — bio + tags

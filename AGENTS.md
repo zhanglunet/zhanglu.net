@@ -21,7 +21,7 @@
 | 部署触发 | push `main` → CF Pages 自动构建部署，~1-2 分钟上线 |
 | PR 预览 | 自动出 `<branch>.zhanglu-net.pages.dev` |
 | 语言 | **中英双语**：zh 在根路径（`lang="zh-CN"`），en 在 `/en/`（`lang="en"`）。首访按浏览器语言自适应，页头可手动切换 |
-| 版本 | 站点 `package.json`（当前 0.3.0）；CLI 独立发布在 npm（`cli/package.json`），两者不同步 |
+| 版本 | 站点 `package.json`（当前 0.4.0）；CLI 独立发布在 npm（`cli/package.json`），两者不同步 |
 | 视觉 | 书卷气、低饱和度、衬线标题（Source Serif / Noto Serif SC）、`#b14b3a` 朱砂色 accent |
 
 ---
@@ -69,7 +69,7 @@ zhanglu/
 │   ├── robots.txt                 ← allow all + Content-Signal (见 §9.10)
 │   ├── favicon.svg                ← 深底方形 + 反白 Z 路 + 朱砂句点 (zhanglu logo 简化版)
 │   ├── wechat-qr.jpg              ← 公众号「张路的碎碎念」二维码 (258×258)
-│   ├── og/                        ← OG 分享图 (1200×630), <Base image="/og/xxx.png"> 挂载
+│   ├── og/                        ← OG 分享图 (1200×630), <Base image="/og/xxx.png"> 挂载; 不传则用首页图
 │   ├── brand/                     ← logo SVG: C-suite 印章四变体 + zhanglu 个人标识四变体 (设计文档 docs/brand/*.md)
 │   ├── covers/                    ← 项目网站截图 (webp), projects frontmatter cover 字段引用
 │   └── tui3/                      ← tui3 往期作品 5 个子站截图 (webp), 首页「往期作品」画廊用
@@ -116,6 +116,7 @@ zhanglu/
 │   │   ├── en/                    ← ★ 英文镜像: 每个 zh 页一份, 含 en/api/ 与 en/rss.xml.ts
 │   │   ├── weekly/{index,[slug]}.astro
 │   │   ├── posts/                 ← 站内长文
+│   │   ├── og/projects/[slug].jpg.ts ← ★ build 时把项目 cover 裁成分享图 (中英共用)
 │   │   ├── agents.astro           ← agent 接入指南
 │   │   ├── npm.astro              ← ★ npm / CLI 专门说明页（双语镜像在 en/npm）
 │   │   ├── how-it-works.astro     ← ★ 站点架构说明（双语，图示；文档版 docs/architecture.md）
@@ -424,12 +425,12 @@ pnpm run sync:auto     # 确认后一条龙
    worktree 里单独构建、提交、推送，不用等英文版补齐。此时脚本仍 exit 1，提醒还有改动没上线。
 
 **首页精选**: `featured: true` 上首页 "Skills" 精选区（当前只有 `zhanglu` 一个）。  
-**当前 47 个 skill 状态**（zh 47 / en 47，1:1 对齐）:
+**当前 48 个 skill 状态**（zh 48 / en 48，1:1 对齐）:
 - 32 个自动同步（中文版 SKILL.md 直接拿过来），其中 25 个是 `lark-*` 飞书 OpenAPI 封装
-- 15 个手写（`handwritten: true`，`sync` 不覆盖）：
+- 16 个手写（`handwritten: true`，`sync` 不覆盖）：
   - agent-browser, agents-sdk, cloudflare, cloudflare-email-service,
   - demo-day-dossier, durable-objects, frontend-design, musk-perspective,
-  - research, sandbox-sdk, turnstile-spin, web-perf,
+  - research, sandbox-sdk, trend-workflow, turnstile-spin, web-perf,
   - workers-best-practices, wrangler,
   - **zhanglu**（`featured: true`，站点自己的 agent 接入说明；07-27 被误 prune 后
     改成 handwritten 以免再被自动删 —— 本机已无对应源目录，仓库就是它的事实源）
@@ -446,7 +447,7 @@ pnpm run sync:auto     # 确认后一条龙
 | GitHub / X / 邮箱 链接 | `src/data/social.json` |
 | 微信公众号名 | `social.json` 里 label "微信公众号" 那条的 `handle` |
 | 公众号二维码 | 放 `public/wechat-qr.jpg`（258×258 JPEG OK），`qrcode` 字段指过去 |
-| 某页 OG 分享图 | 做 1200×630 图放 `public/og/`，页面 `<Base image="/og/xxx.png">`（Base 自动输出绝对 og:image / twitter:image）；无 image 则不出 og:image |
+| 某页 OG 分享图 | 做 1200×630 图放 `public/og/`，页面 `<Base image="/og/xxx.png">`（Base 自动输出绝对 og:image / twitter:image）；不传则用首页图（英文页用 `home-en.png`）。项目页自动用 `cover` 生成的 `/og/projects/<slug>.jpg`，对应长文在 frontmatter 写 `image: /og/projects/<slug>.jpg` |
 
 `social.json` 里：
 - 有 `url` 且不含 `TODO` → Footer 显示链接
@@ -813,7 +814,7 @@ const ratio = (a,b) => { const l1 = lum(a), l2 = lum(b);
 
 ---
 
-## 11. 当前内容快照（截至 2026-08-28，站点 v0.3.0）
+## 11. 当前内容快照（截至 2026-12-26，站点 v0.4.0）
 
 > **每个集合都有平行的英文版**（`src/content/<coll>En/`，同 slug、同数量）。下表是中文侧；
 > 英文侧数量 1:1 对齐（见 §16）。改内容时**两边都要动**。
@@ -821,16 +822,16 @@ const ratio = (a,b) => { const l1 = lum(a), l2 = lum(b);
 | collection | 数量 | featured |
 |---|---|---|
 | projects | 16 | mbabrand(1), boss(2), oaf(3), aip(4), qiji-roadshow-2026(5), qcc-agent(6), shanghai(7), siliconforge(8), excel-ai-analyst(9), ai-interview(10), brain-radar(11), free-model-port(12), openworker-zh(13), feishu-move(14), enterprise-agent-studio(15) —— 以上均 featured；tui3（网站存档, order 99, archived, 非 featured） |
-| articles | 12 | 站内长文 8 篇（agent-cli, c-suite-design, siliconforge, excel-ai-analyst, ai-interview, brain-radar, free-model-port-design, openworker-zh → 均指向 `/posts/<slug>`）+ 外链 4 条（qiji-56-projects-one-night, qcc-agent-origin, free-model-port→oaf.asia, weekly-2026-w29→站内 /weekly/）|
+| articles | 17 | 站内长文 12 篇（agent-cli, c-suite-design, siliconforge, excel-ai-analyst, ai-interview, brain-radar, free-model-port-design, openworker-zh, hackathon-tuning, project-kb, live-product, drama-bot-demo → 均指向 `/posts/<slug>`）+ 其他 5 条（trend-workflow→trend.zhanglu.net, qiji-56-projects-one-night, qcc-agent-origin, free-model-port→oaf.asia, weekly-2026-w29→站内 /weekly/）|
 | presentations | 4 | mbabrand (slides), boss-handbook (slides), oaf (slides), openagent (site) |
-| weekly | 5 | 2026-w29 / w30 / w31 / w32 / w34（脱敏公开周报，集合 `src/content/weekly` + `/weekly` 索引 + `[slug]` 页）|
-| skills | 47 | zhanglu（15 个 handwritten:true；32 个自动同步含 25 个 `lark-*`；`aic-*` 走 EXCLUDE 不上站，见 §5.4.2） |
+| weekly | 16 | 2026-w29 至 w51，中间有缺（脱敏公开周报，集合 `src/content/weekly` + `/weekly` 索引 + `[slug]` 页）|
+| skills | 48 | zhanglu（16 个 handwritten:true；32 个自动同步含 25 个 `lark-*`；`aic-*` 走 EXCLUDE 不上站，见 §5.4.2） |
 
 `src/data/about.json` 当前 hero / bio 是基于公开项目信息撰写的占位描述，可随时替换为本人定义版
 （英文版在 `about.en.json`）。
 
-**页面规模**：`pnpm build` 产出 181 页 —— 中文 90 + 英文 90 + 404。
-**机读层**：24 个端点类型（12 类 × 2 语言），`[slug]` 展开后共 154 个 JSON 文件（articles 没有 `[slug]` 详情端点，加文章不增 JSON） + 双语 `llms.txt` + 分语言 RSS。
+**页面规模**：`pnpm build` 产出 213 页 —— 中文 106 + 英文 106 + 404。
+**机读层**：24 个端点类型（12 类 × 2 语言），`[slug]` 展开后共 178 个 JSON 文件（articles 没有 `[slug]` 详情端点，加文章不增 JSON） + 双语 `llms.txt` + 分语言 RSS。
 > 这两个数字会随内容涨。**`/how-it-works` 与 `/agents` 上的对应数字是 build 时算出来的，
 > 不用手改**（07-27 skills 30→41、08-01 projects 8→16 等多次，页面上 96→118→154 全自动跟上）；只有本文这份快照要手动同步。
 **CLI**：`zhanglu-net` 已发布 npm（版本号在 `cli/package.json`，与站点版本独立）。

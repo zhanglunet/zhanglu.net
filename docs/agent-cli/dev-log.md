@@ -116,7 +116,7 @@ HELP / version 输出、所有文档 / 文章 / SKILL.md 一并替换。skill �
 - [x] 把 qiji 文章入口的 URL 从公众号换成原始项目站 `qiji-roadshow-2026.pages.dev/story`
       （agent 友好 + 原始出处优先原则）
 - [x] 处理 npm 包名冲突：`zhanglu` 被占 → 改用 `zhanglu-net`，全仓库改名
-- [ ] 发 `zhanglu-net` 到 npm（`cd cli && npm publish --access public`），让 `npx zhanglu-net` 一键可用。
+- [x] 发 `zhanglu-net` 到 npm（`cd cli && npm publish --access public`），让 `npx zhanglu-net` 一键可用。
       **需要用户 npm auth**：`npm login` 之后 publish。在这之前文章 / 文档里的 `npx zhanglu-net`
       只是"将来会工作"，本机开发用 `node cli/bin/zhanglu-net.mjs` 替代。
 - [ ] 观察 7 天的 `/api/*.json` 访问日志，看是否需要进一步优化

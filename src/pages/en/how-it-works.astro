@@ -11,11 +11,12 @@ const [projects, articles, presentations, skills, weekly] = await Promise.all([
 ]);
 
 // Every number here is computed at build time — hardcoded numbers always drift (AGENTS §14.5)
+const handwritten = skills.filter((s) => s.data.handwritten).length;
 const collections = [
   { name: 'projects', label: 'Projects', n: projects.length, page: 'list + detail', api: 'list + detail', note: 'carries loc / persona / cover' },
   { name: 'articles', label: 'Writing', n: articles.length, page: 'list only', api: 'list only', note: 'a writing index — links point to the original source' },
   { name: 'presentations', label: 'Decks', n: presentations.length, page: 'list only', api: 'list only', note: 'cards link straight out' },
-  { name: 'skills', label: 'Skills', n: skills.length, page: 'list + detail', api: 'list + detail', note: '16 auto-synced + 14 hand-written' },
+  { name: 'skills', label: 'Skills', n: skills.length, page: 'list + detail', api: 'list + detail', note: `${skills.length - handwritten} auto-synced + ${handwritten} hand-written` },
   { name: 'weekly', label: 'Weekly', n: weekly.length, page: 'list + detail', api: 'list + detail', note: 'redacted public notes' },
 ];
 const contentTotal = collections.reduce((s, c) => s + c.n, 0);
