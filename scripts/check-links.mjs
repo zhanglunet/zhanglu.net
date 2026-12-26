@@ -110,7 +110,11 @@ for (const [file, text] of html) {
 // 机读接口、RSS、sitemap、llms.txt：只看写全了域名的地址，跳过 <slug> / {slug} / * 这类占位写法
 for (const file of files.filter((f) => /\.(json|xml|txt)$/.test(f))) {
   const text = readFileSync(join(DIST, file), 'utf8');
-  for (const [raw] of text.matchAll(/https:\/\/zhanglu\.net(?:\/[^\s"'`\\,;|\u0080-\uffff]*)?/g)) {
+  // XML 常压成一行，地址必须在 < 处截断，否则会把后面的标签和地址一起吞掉、整段漏查
+  const pattern = file.endsWith('.xml')
+    ? /https:\/\/zhanglu\.net(?:\/[^\s"'`\\,;|<\u0080-\uffff]*)?/g
+    : /https:\/\/zhanglu\.net(?:\/[^\s"'`\\,;|\u0080-\uffff]*)?/g;
+  for (const [raw] of text.matchAll(pattern)) {
     if (/[{}*$]|&lt;|<(?!\/)|\.\.\./.test(raw)) continue;
     const link = decode(raw.replace(/<\/.*$/, '')).replace(/[).\]:!?]+$/, '');
     check(link, file);
