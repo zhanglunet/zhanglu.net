@@ -5,7 +5,7 @@ description: |
 source: local
 featured: false
 handwritten: false
-synced_at: "2026-08-16"
+synced_at: "2026-12-26"
 ---
 
 本 skill 来源于本机 `~/.claude/skills/build-excel-business-ontology/SKILL.md`，由 `pnpm run sync:skills` 自动同步。
