@@ -2,6 +2,7 @@
 title: AI for Science 逐项核查
 tagline: AI 真的解决了哪些科学难题？一条条查给你看
 url: https://ai4s.zhanglu.net/
+cover: /covers/ai4s.webp
 tech: [AI for Science, 事实核查, 中文科普, 四档分级]
 year: 2026
 featured: true
