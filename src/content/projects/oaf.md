@@ -1,7 +1,7 @@
 ---
 title: OAF
 tagline: 卫星互联网决策 Agent + 美/A/港三市场 AI 投研工作台——数字来自工具、叙事由大模型、缺数留白不编造
-url: https://oaf.world
+url: https://invesresearch.pages.dev
 cover: /covers/oaf.webp
 tech: [FastAPI, Multi-Agent, MCP, Claude Opus, Claude Haiku, Cloudflare Pages]
 year: 2026
@@ -14,7 +14,7 @@ persona: CFO
 
 ## 是什么
 
-OAF（oaf.world）是一个同源双线的 AI 投研系统，logo 主题「轨道即趋势」把两条产品线拧成一个图形：
+OAF 是一个同源双线的 AI 投研系统，logo 主题「轨道即趋势」把两条产品线拧成一个图形：
 
 - **二级市场投研工作台**：覆盖美股 / A 股 / 港股三市场，把真实行情与财报交给确定性工具、只让大模型写叙事。个股深度（K 线 / KPI / 财务杜邦分解 / 可比公司 / 护城河多空辩论）、行业调研、跨市场板块对比、全 CSI300 多因子量化筛选、两阶段 DCF 估值、对话式调研，一站打通。后端已生产化上线 `api.oaf.world`。
 - **卫星互联网产业决策 Agent**：把政策 / 订单 / 公告 / 新闻映射到核心网、终端、芯片、运营支撑、运载发射五条主线，输出 CEO 视角与投资视角的双视角决策，带证伪层（硬阈值 trigger / 看牛看熊清单 / red flag 自查）。
@@ -38,8 +38,8 @@ OAF（oaf.world）是一个同源双线的 AI 投研系统，logo 主题「轨�
 
 ## 你能怎么用
 
-- **看板**：`oaf.world` 首页实时看板每 6 小时自动刷新；`/web/app` 投研工作台切对话调研 / 行业调研 / 跨市场板块 / 知识图谱 / 卫星叙事股票池。
-- **Agent CLI / MCP**：直读 `api.oaf.world` 的 `/quote /financials /dcf /research /ask /search /sector-pulse` 等端点，或用 4 个 MCP 投研工具（get_quote / get_financials / get_company_profile / run_dcf）。
+- **看板**：[OAF 首页](https://invesresearch.pages.dev)的实时看板每 6 小时自动刷新；`/web/app` 投研工作台切对话调研 / 行业调研 / 跨市场板块 / 知识图谱 / 卫星叙事股票池。
+- **Agent CLI / MCP**：4 个 MCP 投研工具（get_quote / get_financials / get_company_profile / run_dcf）。公开接口 `api.oaf.world` 已随域名停用，依赖它的功能可能不可用。
 - **Skills**：`fundamentals-research` 技能包；卫星 Agent 侧有 `satagent` CLI（init / ingest / fetch / report / decision）。
 - **飞书**：每日 / 每周投研日报周报 webhook 推送。
 

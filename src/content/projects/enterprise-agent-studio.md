@@ -1,8 +1,7 @@
 ---
 title: 智坊 · Enterprise Agent Studio
 tagline: 先把任务想清楚，再设计 Agent 与 UI
-url: https://openasf.club
-repo: https://github.com/zhanglunet/enterprise-agent-studio
+url: https://enterprise-agent-studio.zhanglu-net.workers.dev
 cover: /covers/enterprise-agent-studio.webp
 tech: [Cloudflare Agent, GLM-5.3, Application Manifest, 行为评测]
 year: 2026
@@ -56,7 +55,7 @@ order: 15
 
 ## 你能怎么用
 
-打开 [openasf.club](https://openasf.club) —— 目前是**邀请码登录**。
+打开 [智坊](https://enterprise-agent-studio.zhanglu-net.workers.dev) —— 目前是**邀请码登录**。
 
 第一次用建议先读站上的图文用户指南：七步、四次确认、十三张图，说明它解决什么问题、怎么用、最后拿到什么。指南有网页版，也有从同一事实源生成的 Markdown 和 Word 下载。
 

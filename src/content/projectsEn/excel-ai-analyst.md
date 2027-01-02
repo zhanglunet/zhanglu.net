@@ -1,7 +1,7 @@
 ---
 title: "excel-ai-analyst"
 tagline: "Upload a spreadsheet, see through its structure first"
-url: https://anp.asia
+url: https://dbg.cash
 cover: /covers/excel-ai-analyst.webp
 tech: [SheetJS, In-browser compute, Zero upload, Formula-chain parsing]
 year: 2026
@@ -31,7 +31,7 @@ The second obstacle is **proving the AI actually understood it**. Detection only
 
 ## How to use it
 
-Open [anp.asia](https://anp.asia) and drag a sheet in; there's a built-in demo sheet if you don't have a suitable one. Redact first (names, ID numbers, phone numbers) — the file never leaves your browser, but it's a good habit.
+Open [dbg.cash/try](https://dbg.cash/try/) and drag a sheet in; there's a built-in demo sheet if you don't have a suitable one. Redact first (names, ID numbers, phone numbers) — the file never leaves your browser, but it's a good habit.
 
 The full six-step method: **0 detect** (this page) → 1 structure to Markdown → 2 field ontology → 3 formula chains and lineage → 4 full-data validation → 4b ontology graph → 5 delivery and what-if → 6 web dashboard. The site has a pipeline demo with real output plus the product docs.
 

@@ -1,7 +1,7 @@
 ---
 title: OpenWorker 中文站
 tagline: 把结果交给 AI，不只得到回答
-url: https://oaosf.cn
+url: https://openworker-cn-site.zhanglu-net.workers.dev
 repo: https://github.com/zhanglunet/openworker-zh-localized
 cover: /covers/openworker-zh.webp
 tech: [Tauri 2, React, FastAPI, MCP, 本地优先]
@@ -17,7 +17,7 @@ order: 13
 
 **这个项目是它的中文侧**，三件东西：
 
-1. **中文站** [oaosf.cn](https://oaosf.cn) —— 中文介绍、能力说明、工作方式、安全边界、常见问题
+1. **中文站** [OpenWorker 中文站](https://openworker-cn-site.zhanglu-net.workers.dev) —— 中文介绍、能力说明、工作方式、安全边界、常见问题
 2. **中文版 macOS 构建** —— 当前 0.1.7，Apple Silicon / aarch64 的 DMG，Bundle ID `com.openworker.desktop.zh`，与英文版并存
 3. **源码深度分析** —— 对上游仓库做的架构拆解与成熟度判断，含交互式信息图
 

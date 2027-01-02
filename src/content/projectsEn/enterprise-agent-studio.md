@@ -1,8 +1,7 @@
 ---
 title: "Enterprise Agent Studio"
 tagline: "Get the job clear first, then design the agent and the UI"
-url: https://openasf.club
-repo: https://github.com/zhanglunet/enterprise-agent-studio
+url: https://enterprise-agent-studio.zhanglu-net.workers.dev
 cover: /covers/enterprise-agent-studio.webp
 tech: [Cloudflare Agent, GLM-5.3, Application Manifest, behavioural evals]
 year: 2026
@@ -56,7 +55,7 @@ The site calls the principle **HONEST BY DESIGN — don't write "generated" as "
 
 ## How to use it
 
-Open [openasf.club](https://openasf.club) — currently **invite-code sign-in**.
+Open [Zhifang](https://enterprise-agent-studio.zhanglu-net.workers.dev) — currently **invite-code sign-in**.
 
 First time, read the illustrated user guide on the site: seven steps, four confirmations and thirteen diagrams covering what problem it solves, how to use it and what you end up with. There's a web version plus Markdown and Word downloads generated from the same source of truth.
 

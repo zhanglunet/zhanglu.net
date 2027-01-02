@@ -1,7 +1,7 @@
 ---
 title: BRAIN / 27 机会雷达
 tagline: 从实验心理学走向脑科学 × AI
-url: https://radar.openagent.hk
+url: https://radar.offer.gripe
 cover: /covers/brain-radar.webp
 tech: [机会聚合, 导师雷达, 论文追踪, 静态快照]
 year: 2026
@@ -32,6 +32,6 @@ order: 11
 
 ## 你能怎么用
 
-打开 [radar.openagent.hk](https://radar.openagent.hk)，先看「立即行动」那几条，再按类型（博士 / 联培 / 科研助理 / 校招 / 实习 / 研究岗位）筛。每条都有明确的下一步动作和原始来源，可以直接照着做。
+打开 [radar.offer.gripe](https://radar.offer.gripe)，先看「立即行动」那几条，再按类型（博士 / 联培 / 科研助理 / 校招 / 实习 / 研究岗位）筛。每条都有明确的下一步动作和原始来源，可以直接照着做。
 
 页面是**静态快照**，顶部标了采集日期 —— 别把它当实时数据用，重要节点仍以官方公告为准。

@@ -1,7 +1,6 @@
 ---
 title: "AI Achievement Interview"
 tagline: "Turn one short conversation into a story your work can tell"
-url: https://openagent.world
 cover: /covers/ai-interview.webp
 tech: [ChatGPT Voice, Realtime voice, Auto transcription, Six-dimension unified scoring]
 year: 2026
@@ -33,7 +32,7 @@ The interview itself isn't a fixed question bank but a method for talking about 
 
 ## How to use it
 
-Open [openagent.world](https://openagent.world) on a laptop or phone → enter your real name, department and the project's formal name → allow the microphone and talk to the AI host → listen back, and submit only when you're happy.
+The original public address is offline. The flow: open it on a laptop or phone → enter your real name, department and the project's formal name → allow the microphone and talk to the AI host → listen back, and submit only when you're happy.
 
 The site also carries the pre-interview checklist, the scoring rules and a system architecture page — recording, transcript, highlights, score and report all share one candidate-project identifier, so nothing scatters and no project gets mismatched.
 

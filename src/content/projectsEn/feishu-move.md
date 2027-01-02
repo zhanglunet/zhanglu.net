@@ -1,7 +1,7 @@
 ---
 title: Feishu Move
 tagline: Safely migrate personal Feishu content to a new account
-url: https://openasf.space
+url: https://feishu-move.zhanglu-net.workers.dev
 cover: /covers/feishu-move.webp
 tech: [Node.js, Python, SQLite, "@larksuite/cli"]
 year: 2026
@@ -13,7 +13,7 @@ persona: CTO
 
 ## What it is
 
-[Feishu Move](https://openasf.space) is a **local-first personal Feishu account migration tool**. It copies and rebuilds personal content you have permission to migrate from Company A's Feishu account to Company B's account. Every step runs locally, and every discrepancy is explainable.
+[Feishu Move](https://feishu-move.zhanglu-net.workers.dev) is a **local-first personal Feishu account migration tool**. It copies and rebuilds personal content you have permission to migrate from Company A's Feishu account to Company B's account. Every step runs locally, and every discrepancy is explainable.
 
 ## Why build it
 
