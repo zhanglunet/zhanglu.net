@@ -1,7 +1,7 @@
 ---
 title: FreeModel Port
 tagline: A discovery, live-verification, and local access layer for free LLMs worldwide, built to connect Codex and other AI CLIs safely
-url: https://oaf.asia
+url: https://open-free-router.zhanglu-net.workers.dev
 repo: https://github.com/zhanglunet/open-free-router
 cover: /covers/free-model-port.webp
 tech: [Python, FastAPI, Model Routing, Local-first, AI CLI, Cloudflare Pages]
@@ -26,7 +26,7 @@ FreeModel Port separates the workflow into three layers: public catalogs only cr
 
 ## How you can use it
 
-- Visit `oaf.asia` to browse the free-model catalog, live status, global map, benchmarks, and tool comparison.
+- Visit [FreeModel Port](https://open-free-router.zhanglu-net.workers.dev) to browse the free-model catalog, live status, global map, benchmarks, and tool comparison.
 - Use the installer to create an isolated Python environment and Codex profile without overwriting normal OpenAI settings.
 - Connect Codex, Claude Code, OpenCode, and other AI coding tools through one local proxy endpoint.
 - Inspect success rate, latency, fallback, and token metrics locally; the public site publishes only redacted model metadata and verification state.

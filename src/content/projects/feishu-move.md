@@ -1,7 +1,7 @@
 ---
 title: 飞书迁移助手
 tagline: 把个人飞书内容，安全迁到新账号
-url: https://openasf.space
+url: https://feishu-move.zhanglu-net.workers.dev
 cover: /covers/feishu-move.webp
 tech: [Node.js, Python, SQLite, "@larksuite/cli"]
 year: 2026
@@ -13,7 +13,7 @@ persona: CTO
 
 ## 是什么
 
-[Feishu Move](https://openasf.space)（飞书迁移助手）是一个 **本地优先的个人飞书账号迁移工具**。它把你有权迁移的个人内容，从 A 公司的飞书账号复制并重建到 B 公司的飞书账号。每一步都在本地运行，每一处差异都可解释。
+[Feishu Move](https://feishu-move.zhanglu-net.workers.dev)（飞书迁移助手）是一个 **本地优先的个人飞书账号迁移工具**。它把你有权迁移的个人内容，从 A 公司的飞书账号复制并重建到 B 公司的飞书账号。每一步都在本地运行，每一处差异都可解释。
 
 ## 为什么做
 

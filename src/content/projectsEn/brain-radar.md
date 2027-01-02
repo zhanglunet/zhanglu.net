@@ -1,7 +1,7 @@
 ---
 title: "BRAIN / 27 Opportunity Radar"
 tagline: "From experimental psychology toward brain science × AI"
-url: https://radar.openagent.hk
+url: https://radar.offer.gripe
 cover: /covers/brain-radar.webp
 tech: [Opportunity aggregation, Advisor radar, Paper tracking, Static snapshot]
 year: 2026
@@ -32,6 +32,6 @@ So the radar hands you a shortest path: apply first to university research-assis
 
 ## How to use it
 
-Open [radar.openagent.hk](https://radar.openagent.hk), start with the "act now" entries, then filter by type (PhD / joint training / research assistant / campus recruiting / internship / research post). Each entry has an explicit next action and a source link you can follow directly.
+Open [radar.offer.gripe](https://radar.offer.gripe), start with the "act now" entries, then filter by type (PhD / joint training / research assistant / campus recruiting / internship / research post). Each entry has an explicit next action and a source link you can follow directly.
 
 The page is a **static snapshot** with its collection date in the header — don't treat it as live data; for anything with a deadline, the official announcement still governs.

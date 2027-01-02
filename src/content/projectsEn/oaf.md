@@ -1,7 +1,7 @@
 ---
 title: OAF
 tagline: A satellite-internet decision agent + an AI investment-research workbench for the US / A-share / HK markets—numbers come from tools, narrative from the model, gaps left blank not fabricated
-url: https://oaf.world
+url: https://invesresearch.pages.dev
 cover: /covers/oaf.webp
 tech: [FastAPI, Multi-agent, MCP, Claude Opus, Claude Haiku, Cloudflare Pages]
 year: 2026
@@ -14,7 +14,7 @@ persona: CFO
 
 ## What it is
 
-OAF (oaf.world) is an AI investment-research system with two product lines from one source, and the logo theme "orbit is the trend" twists the two lines into a single figure:
+OAF is an AI investment-research system with two product lines from one source, and the logo theme "orbit is the trend" twists the two lines into a single figure:
 
 - **Secondary-market research workbench**: covering the US, A-share, and HK markets, it hands real quotes and financials to deterministic tools and lets the model write only the narrative. Deep single-stock analysis (candlesticks / KPIs / DuPont financial decomposition / comparable companies / bull-bear moat debate), industry research, cross-market sector comparison, full-CSI300 multi-factor quant screening, two-stage DCF valuation, and conversational research—all in one place. The backend is production-live at `api.oaf.world`.
 - **Satellite-internet industry decision agent**: it maps policy / orders / filings / news onto five main threads—core network, terminals, chips, operational support, and launch vehicles—and outputs dual-perspective decisions from the CEO's and the investor's view, with a falsification layer (hard-threshold triggers / bull and bear checklists / red-flag self-checks).
@@ -38,8 +38,8 @@ Investment research has two old problems: information is scattered, and numbers 
 
 ## How you can use it
 
-- **Dashboards**: the `oaf.world` homepage real-time dashboard auto-refreshes every 6 hours; `/web/app` is the research workbench, switching between conversational research / industry research / cross-market sectors / knowledge graph / satellite-narrative stock pool.
-- **Agent CLI / MCP**: read `api.oaf.world` endpoints like `/quote /financials /dcf /research /ask /search /sector-pulse` directly, or use the 4 MCP research tools (get_quote / get_financials / get_company_profile / run_dcf).
+- **Dashboards**: the real-time dashboard on the [OAF homepage](https://invesresearch.pages.dev) auto-refreshes every 6 hours; `/web/app` is the research workbench, switching between conversational research / industry research / cross-market sectors / knowledge graph / satellite-narrative stock pool.
+- **Agent CLI / MCP**: 4 MCP research tools (get_quote / get_financials / get_company_profile / run_dcf). The public `api.oaf.world` API went offline with its domain, so features that rely on it may not work.
 - **Skills**: the `fundamentals-research` skill pack; on the satellite agent side, a `satagent` CLI (init / ingest / fetch / report / decision).
 - **Feishu**: daily / weekly research briefings pushed via webhook.
 

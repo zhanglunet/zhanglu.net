@@ -1,7 +1,7 @@
 ---
 title: Second Brain
 tagline: A compounding personal Wiki knowledge base continuously written and maintained by an LLM—knowledge is compiled once, then kept fresh forever (a Wiki is not RAG)
-url: https://aip.cab
+url: https://mind.zhanglu-net.workers.dev
 cover: /covers/aip.webp
 tech: [Claude Code, Markdown, Wiki, Cloudflare Pages]
 year: 2026
@@ -12,7 +12,7 @@ order: 4
 
 ## What it is
 
-[aip.cab](https://aip.cab) is a **compounding personal Wiki knowledge base** continuously written and maintained by an LLM. The core claim is that **a Wiki is not RAG**: when a new source comes in, the LLM doesn't index it—it **reads it, distills it, and integrates it into the existing Wiki**, updating entity pages, revising summaries, and flagging contradictions. The knowledge base thus becomes an asset that keeps compounding: knowledge is compiled once, cross-references are built, contradictions are flagged, and it stays fresh from there on.
+[Second Brain](https://mind.zhanglu-net.workers.dev) is a **compounding personal Wiki knowledge base** continuously written and maintained by an LLM. The core claim is that **a Wiki is not RAG**: when a new source comes in, the LLM doesn't index it—it **reads it, distills it, and integrates it into the existing Wiki**, updating entity pages, revising summaries, and flagging contradictions. The knowledge base thus becomes an asset that keeps compounding: knowledge is compiled once, cross-references are built, contradictions are flagged, and it stays fresh from there on.
 
 An analogy: **Obsidian is the IDE, the LLM is the programmer, the Wiki is the codebase.** The theoretical foundation is Karpathy's "LLM Wiki" × *Building a Second Brain*. Everything is human-readable Markdown, and the architecture is radically simple—"just markdown, full-text search, and grep."
 

@@ -1,7 +1,7 @@
 ---
 title: 大表哥 · excel-ai-analyst
 tagline: 上传一张表，先看穿它的结构
-url: https://anp.asia
+url: https://dbg.cash
 cover: /covers/excel-ai-analyst.webp
 tech: [SheetJS, 浏览器本地计算, 零上传, 公式链解析]
 year: 2026
@@ -31,7 +31,7 @@ order: 9
 
 ## 你能怎么用
 
-打开 [anp.asia](https://anp.asia)，把表拖进去就行；没有合适的表可以用内置演示表。建议先做脱敏（去掉姓名、身份证、手机号）—— 虽然文件不会上传，但这是好习惯。
+打开 [dbg.cash/try](https://dbg.cash/try/)，把表拖进去就行；没有合适的表可以用内置演示表。建议先做脱敏（去掉姓名、身份证、手机号）—— 虽然文件不会上传，但这是好习惯。
 
 完整六步法是：**0 探测**（就是这个网页）→ 1 结构化转 MD → 2 字段本体 → 3 公式链与血缘 → 4 全量数据验证 → 4b 本体图谱 → 5 交付与 What-If → 6 网页看板。站上有产线演示（真实运行产物）和产品文档。
 

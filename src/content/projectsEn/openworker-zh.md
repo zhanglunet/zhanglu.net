@@ -1,7 +1,7 @@
 ---
 title: "OpenWorker, Chinese edition"
 tagline: "Hand the AI the outcome, not just the answer"
-url: https://oaosf.cn
+url: https://openworker-cn-site.zhanglu-net.workers.dev
 repo: https://github.com/zhanglunet/openworker-zh-localized
 cover: /covers/openworker-zh.webp
 tech: [Tauri 2, React, FastAPI, MCP, local-first]
@@ -17,7 +17,7 @@ order: 13
 
 **This project is its Chinese side**, three things:
 
-1. **The Chinese site** [oaosf.cn](https://oaosf.cn) — introduction, capabilities, how it works, safety boundaries, FAQ
+1. **The Chinese site** [OpenWorker in Chinese](https://openworker-cn-site.zhanglu-net.workers.dev) — introduction, capabilities, how it works, safety boundaries, FAQ
 2. **A localised macOS build** — currently 0.1.7, an Apple Silicon / aarch64 DMG, bundle ID `com.openworker.desktop.zh`, installable alongside the English version
 3. **A source-code deep dive** — architecture breakdown and maturity assessment of the upstream repo, with an interactive infographic
 

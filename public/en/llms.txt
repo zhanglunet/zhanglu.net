@@ -2,7 +2,7 @@
 
 > Zhang Lu's personal site. Turning complex judgment into a traceable pipeline, with Harness + Loop.
 > Building AI products that do exactly that: mbabrand (a jury of agents scoring brands),
-> bossagent (a decision agent for leaders), oaf.world (an AI investment-research workbench).
+> bossagent (a decision agent for leaders), OAF (an AI investment-research workbench).
 > Plus dozens of Claude Skills kept on my own machine.
 
 ## Languages

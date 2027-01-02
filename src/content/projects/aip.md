@@ -1,7 +1,7 @@
 ---
 title: 第二大脑
 tagline: 由 LLM 持续编写维护的可复利个人 Wiki 知识库——知识只编译一次，此后持续保鲜（Wiki 不是 RAG）
-url: https://aip.cab
+url: https://mind.zhanglu-net.workers.dev
 cover: /covers/aip.webp
 tech: [Claude Code, Markdown, Wiki, Cloudflare Pages]
 year: 2026
@@ -12,7 +12,7 @@ order: 4
 
 ## 是什么
 
-[aip.cab](https://aip.cab) 是一个由 LLM 持续编写与维护的、**可复利的个人 Wiki 知识库**。核心主张是 **Wiki 不是 RAG**：每加入一个新来源，LLM 不是把它索引起来，而是**读它、提炼它、整合进已有 Wiki**——更新实体页、修订摘要、标注矛盾。知识库因此是一个持续复利的制品：知识只编译一次，交叉引用建好、矛盾标注好，此后持续保鲜。
+[第二大脑](https://mind.zhanglu-net.workers.dev) 是一个由 LLM 持续编写与维护的、**可复利的个人 Wiki 知识库**。核心主张是 **Wiki 不是 RAG**：每加入一个新来源，LLM 不是把它索引起来，而是**读它、提炼它、整合进已有 Wiki**——更新实体页、修订摘要、标注矛盾。知识库因此是一个持续复利的制品：知识只编译一次，交叉引用建好、矛盾标注好，此后持续保鲜。
 
 打个比方：**Obsidian 是 IDE，LLM 是程序员，Wiki 是代码库**。理论底座是 Karpathy 的「LLM Wiki」× *Building a Second Brain*。全部是人类可读的 Markdown，架构极简——「只有 markdown、全文检索和 grep」。
 

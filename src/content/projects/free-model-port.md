@@ -1,7 +1,7 @@
 ---
 title: 模力自由港
 tagline: 全球免费大模型发现、实测与接入入口：持续发现免费模型，真实验证可用性，再安全接入 Codex 与各种 AI CLI
-url: https://oaf.asia
+url: https://open-free-router.zhanglu-net.workers.dev
 repo: https://github.com/zhanglunet/open-free-router
 cover: /covers/free-model-port.webp
 tech: [Python, FastAPI, Model Routing, Local-first, AI CLI, Cloudflare Pages]
@@ -26,7 +26,7 @@ persona: AI 开发者
 
 ## 你能怎么用
 
-- 打开 `oaf.asia` 查看免费模型目录、实时状态、全球分布、模型评测和工具对比。
+- 打开[模力自由港](https://open-free-router.zhanglu-net.workers.dev)查看免费模型目录、实时状态、全球分布、模型评测和工具对比。
 - 用安装脚本创建独立 Python 环境和 Codex profile，不覆盖正常 OpenAI 配置。
 - 通过本地单端口代理，把免费模型接入 Codex、Claude Code、OpenCode 等 AI 编程工具。
 - 在本机查看成功率、延迟、Fallback 和 Token 统计；公开站点只发布脱敏后的模型元数据与验证状态。
