@@ -2,6 +2,7 @@
 title: "AI for Science, Fact-Checked"
 tagline: "Which scientific problems has AI really solved? Checked one claim at a time (site in Chinese)"
 url: https://ai4s.zhanglu.net/
+cover: /covers/ai4s.webp
 tech: [AI for Science, Fact-checking, Popular science, Four-tier rating]
 year: 2026
 featured: true
